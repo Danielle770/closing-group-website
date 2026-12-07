@@ -1,10 +1,10 @@
-// The Closing Group — small floating map of Israel. Hover (or tap) a city to see its Kahila; nothing locks or zooms.
+// The Closing Group — small floating map of Israel. Hover (or tap) a city to see its Kehilla; nothing locks or zooms.
 (function () {
   var svg = document.getElementById("tcg-map");
   if (!svg) return;
   var wrap = svg.parentNode;
   var pop = document.getElementById("tcg-pop");
-  var data = JSON.parse(document.getElementById("tcg-kahilot").textContent);
+  var data = JSON.parse(document.getElementById("tcg-kehillot").textContent);
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var canHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   var views = { home: { cx: 506.78, cy: 561.42, w: 640 }, israel: { cx: 507, cy: 556, w: 200, minH: 420 } };

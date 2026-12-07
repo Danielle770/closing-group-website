@@ -1,4 +1,4 @@
-// The Closing Group — Kahila pages: hero photo crossfade, scroll reveals, animated bars, gentle parallax.
+// The Closing Group — Kehilla pages: hero photo crossfade, scroll reveals, animated bars, gentle parallax.
 (function () {
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.body.classList.remove("no-js");

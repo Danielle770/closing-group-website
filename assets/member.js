@@ -1,16 +1,16 @@
 /* Welcome back: members are recognised on their own phone/browser.
-   - After joining, we keep their first name and Kahila on this device only (localStorage "cg_member").
-   - When a member opens the site fresh on the front page, they go straight to their Kahila page.
-   - On their Kahila page they see "Welcome back, [name]" once per visit.
+   - After joining, we keep their first name and Kehilla on this device only (localStorage "cg_member").
+   - When a member opens the site fresh on the front page, they go straight to their Kehilla page.
+   - On their Kehilla page they see "Welcome back, [name]" once per visit.
    - Clicking Home / the logo from inside the site never redirects, so they can go anywhere.
    - A member is NEVER shown a join form again on this device: every join section (home, Netanya, Center,
-     Jerusalem, and the French pages) shows "Welcome back, [name], you're already in the [area] Kahila" instead,
+     Jerusalem, and the French pages) shows "Welcome back, [name], you're already in the [area] Kehilla" instead,
      with the apartment films one tap away. The form is hidden from the first paint (class on <html>).
    First-time visitors are never redirected.
    Loaded in <head> so the redirect happens before the front page paints. */
 (function () {
   var FR = /^fr/i.test(document.documentElement.lang || ""), P = FR ? "/fr" : "";
-  var KAHILOT = FR
+  var KEHILLOT = FR
     ? { netanya: { path: "/fr/netanya/", name: "de Netanya" }, center: { path: "/fr/center/", name: "de Tel-Aviv\u2013Jaffa" }, jerusalem: { path: "/fr/jerusalem/", name: "de J\u00e9rusalem" } }
     : { netanya: { path: "/netanya/", name: "Netanya" }, center: { path: "/center/", name: "Tel Aviv–Jaffa" }, jerusalem: { path: "/jerusalem/", name: "Jerusalem" } };
   var KEY = "cg_member", SEEN = "cg_wb_seen", JUMPED = "cg_wb_jumped";
@@ -23,7 +23,7 @@
   window.cgMember = {
     remember: function (area, firstName) {
       var m = get() || {};
-      if (KAHILOT[area]) m.area = area;              // a "home" sign-up keeps any Kahila they already had
+      if (KEHILLOT[area]) m.area = area;              // a "home" sign-up keeps any Kehilla they already had
       if (firstName) m.name = String(firstName).slice(0, 40);
       m.since = m.since || new Date().toISOString().slice(0, 10);
       set(m);
@@ -34,15 +34,15 @@
     filmsHTML: filmsHTML
   };
 
-  // The apartment films. Netanya is the first Kahila with filmed apartments; other areas get theirs when a builder signs.
+  // The apartment films. Netanya is the first Kehilla with filmed apartments; other areas get theirs when a builder signs.
   function films() { return P + "/netanya/halperin/"; }
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function filmsHTML(area) {
-    var k = KAHILOT[area];
+    var k = KEHILLOT[area];
     var note = (!area || area === "netanya" || !k)
       ? (FR ? "Les vrais films des appartements de Netanya — les pièces, la vue depuis le balcon, l’immeuble et la rue."
             : "Real films of the Netanya apartments — the rooms, the view from the balcony, the building and the street.")
-      : (FR ? "Nos premiers films viennent de Netanya. Ceux de votre Kahila " + esc(k.name) + " arrivent dès qu’un promoteur signe."
+      : (FR ? "Nos premiers films viennent de Netanya. Ceux de votre Kehilla " + esc(k.name) + " arrivent dès qu’un promoteur signe."
             : "Our first films are from Netanya. Your " + esc(k.name) + " films come as soon as a builder there signs.");
     return '<div class="cg-films-box"><a class="cg-films" href="' + films() + '" data-where="member">' +
       '<span class="cg-films-play" aria-hidden="true">▶</span>' + (FR ? "Catalogue des appartements" : "Apartment catalogue") + '</a>' +
@@ -59,22 +59,22 @@
 
   var m = get();
   if (!m) return;                                     // first-time visitor: nothing changes
-  var k = KAHILOT[m.area];
+  var k = KEHILLOT[m.area];
 
-  // 0) Recognised at once: hide every join form (and its "Join the … Kahila" heading) before the page paints
+  // 0) Recognised at once: hide every join form (and its "Join the … Kehilla" heading) before the page paints
   document.documentElement.classList.add("cg-member");
   (function () {
     var c = document.createElement("style");
     c.textContent = ".cg-member form[data-area],.cg-member #join>div>div:first-child:not(.cg-member-card),.cg-member .cg-join-head{display:none!important}" +
       ".cg-member-card{max-width:680px;margin:0 auto;width:100%}" +
-      "#kahilot .cg-member-card{margin-top:40px}";
+      "#kehillot .cg-member-card{margin-top:40px}";
     document.head.appendChild(c);
   })();
 
   var path = location.pathname.replace(/index\.html$/, "");
   var isHome = path === P + "/" || /\/preview\/$/.test(path);
 
-  // 1) Front page, fresh visit (not clicked from inside the site) → their Kahila
+  // 1) Front page, fresh visit (not clicked from inside the site) → their Kehilla
   var fromInside = false;
   try { fromInside = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
   var stay = /[?&]home=1\b/.test(location.search);    // escape hatch: /?home=1 always shows the front page
@@ -87,15 +87,15 @@
   function track(ev, p) { try { window.posthog && window.posthog.capture && window.posthog.capture(ev, p || {}); } catch (e) {} }
   function onReady(fn) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn); else fn(); }
 
-  // 2) Every join section → "Welcome back, [name], you're already in the [area] Kahila" + the films, never a form
+  // 2) Every join section → "Welcome back, [name], you're already in the [area] Kehilla" + the films, never a form
   function memberCard() {
     var card = document.createElement("div");
     card.className = "tcg-welcome cg-member-card";
     card.setAttribute("role", "status");
     var who = m.name ? ", " + esc(m.name) : "";
     var head = FR
-      ? "Bon retour" + who + ", vous faites déjà partie " + (k ? "de la Kahila " + esc(k.name) : "de The Closing Group") + "."
-      : "Welcome back" + who + ", you're already in " + (k ? "the " + esc(k.name) + " Kahila" : "The Closing Group") + ".";
+      ? "Bon retour" + who + ", vous faites déjà partie " + (k ? "de la Kehilla " + esc(k.name) : "de The Closing Group") + "."
+      : "Welcome back" + who + ", you're already in " + (k ? "the " + esc(k.name) + " Kehilla" : "The Closing Group") + ".";
     var rest = FR
       ? "Rien à remplir de nouveau. Nous vous écrirons dès qu’il y aura une vraie nouvelle."
       : "Nothing to fill in again. We'll message you the moment there's real news.";
@@ -107,12 +107,12 @@
     document.querySelectorAll("form[data-area]").forEach(function (form) {
       var holder = form.parentNode;
       var first = holder.firstElementChild;
-      if (first && first !== form) first.classList.add("cg-join-head");   // the "Join the … Kahila" heading
+      if (first && first !== form) first.classList.add("cg-join-head");   // the "Join the … Kehilla" heading
       holder.insertBefore(memberCard(), holder.firstChild);
       form.remove();
       shown = true;
     });
-    var choose = document.getElementById("kahilot");           // front page: "Choose your Kahila"
+    var choose = document.getElementById("kehillot");           // front page: "Choose your Kehilla"
     if (choose) {
       var intro = choose.firstElementChild;
       if (intro) intro.insertAdjacentElement("afterend", memberCard());
@@ -122,19 +122,19 @@
       });
       shown = true;
     }
-    // "Join the Kahila free →" buttons in the page → the films
+    // "Join the Kehilla free →" buttons in the page → the films
     document.querySelectorAll('a.k-btn[href="#join"]').forEach(function (a) {
       a.setAttribute("href", films());
       a.innerHTML = (FR ? "Catalogue des appartements" : "Apartment catalogue") + ' <span aria-hidden="true">→</span>';
     });
     document.addEventListener("click", function (e) {
       var a = e.target.closest && e.target.closest("a.cg-films, a.k-btn");
-      if (a && a.getAttribute("href") === films()) track("member_films_clicked", { kahila: m.area || null, page: location.pathname });
+      if (a && a.getAttribute("href") === films()) track("member_films_clicked", { kehilla: m.area || null, page: location.pathname });
     });
-    if (shown) track("member_recognised", { kahila: m.area || null, page: location.pathname });
+    if (shown) track("member_recognised", { kehilla: m.area || null, page: location.pathname });
   });
 
-  // 3) Their Kahila page (or the front page if they joined without a Kahila) → "Welcome back" bar, once per visit
+  // 3) Their Kehilla page (or the front page if they joined without a Kehilla) → "Welcome back" bar, once per visit
   var onTheirPage = k ? path.slice(-k.path.length) === k.path : isHome;
   if (!onTheirPage || ss(SEEN)) return;
   ss(SEEN, "1");
@@ -155,16 +155,16 @@
     bar.setAttribute("role", "status");
     var hello = (FR ? "Bon retour" : "Welcome back") + (m.name ? ", " + esc(m.name) : "") + ".";
     var line = FR
-      ? (k ? " <b>Vous faites déjà partie de la Kahila " + esc(k.name) + ".</b>" : " <b>Ravis de vous revoir.</b>")
-      : (k ? " <b>You're already in the " + esc(k.name) + " Kahila.</b>" : " <b>Good to see you again.</b>");
+      ? (k ? " <b>Vous faites déjà partie de la Kehilla " + esc(k.name) + ".</b>" : " <b>Ravis de vous revoir.</b>")
+      : (k ? " <b>You're already in the " + esc(k.name) + " Kehilla.</b>" : " <b>Good to see you again.</b>");
     var link = ' <a class="cg-films-link" href="' + films() + '">▶ ' + (FR ? "Catalogue des appartements" : "Apartment catalogue") + ' ›</a>';
     bar.innerHTML = '<div class="cg-wb-in"><p>' + hello + line + link + '</p><button type="button" aria-label="' + (FR ? "Fermer le message de bienvenue" : "Close welcome message") + '">×</button></div>';
     var top = document.querySelector(".cg-top");
     var after = top && top.nextElementSibling && top.nextElementSibling.classList.contains("cg-sub") ? top.nextElementSibling : top;
     if (after) after.insertAdjacentElement("afterend", bar); else document.body.insertBefore(bar, document.body.firstChild);
     bar.querySelector("button").addEventListener("click", function () { bar.remove(); });
-    bar.querySelector(".cg-films-link").addEventListener("click", function () { track("member_films_clicked", { kahila: m.area || null, where: "welcome_bar" }); });
-    track("member_welcomed_back", { kahila: m.area || null });
+    bar.querySelector(".cg-films-link").addEventListener("click", function () { track("member_films_clicked", { kehilla: m.area || null, where: "welcome_bar" }); });
+    track("member_welcomed_back", { kehilla: m.area || null });
   }
   // nav.js adds the Back bar on DOMContentLoaded; wait a tick so the welcome sits under it
   onReady(function () { setTimeout(show, 0); });

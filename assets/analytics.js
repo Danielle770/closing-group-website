@@ -23,7 +23,7 @@
   // Official PostHog HTML snippet (queues calls until the SDK has loaded)
   !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId setPersonProperties".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
 
-  var KAHILA = { "/netanya/": "netanya", "/center/": "center", "/jerusalem/": "jerusalem" };
+  var KEHILLA = { "/netanya/": "netanya", "/center/": "center", "/jerusalem/": "jerusalem" };
   var ref = "";
   try { ref = new URLSearchParams(location.search).get("ref") || localStorage.getItem("cg_ref") || ""; } catch (e) {}
 
@@ -49,7 +49,7 @@
     loaded: function (ph) {
       ph.register({
         site: "closinggroupisrael.com",
-        page_kahila: KAHILA[location.pathname] || null,
+        page_kehilla: KEHILLA[location.pathname] || null,
         referral_leader: ref || null,
         browser_language: navigator.language || null,
         screen_size: screen.width + "x" + screen.height,
@@ -131,9 +131,9 @@
         posthog.identify(email, {
           email: email, name: d.full_name || null, whatsapp: d.whatsapp || null,
           country_city: d.country_city || null, community: d.community || null,
-          kahila: d.area || null, referred_by: d.referred_by || d.ref || null,
+          kehilla: d.area || null, referred_by: d.referred_by || d.ref || null,
           alerts_consent: d.consent_alerts === true, is_member: true
-        }, { joined_on_page: location.pathname, first_kahila: d.area || null });
+        }, { joined_on_page: location.pathname, first_kehilla: d.area || null });
       } catch (e) {}
     },
     inquiry: function (d) {

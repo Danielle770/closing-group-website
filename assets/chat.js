@@ -21,7 +21,7 @@
     oops: 'Un probl\u00e8me est survenu. Veuillez r\u00e9essayer.',
     down: 'Impossible d\u2019envoyer votre message pour le moment. \u00c9crivez-nous votre question \u00e0 <b>closinggroupisrael@gmail.com</b> et nous vous r\u00e9pondrons.',
     retry: 'R\u00e9essayer',
-    hi: 'Bonjour\u00a0! Posez-moi n\u2019importe quelle question sur l\u2019achat avec une Kahila, je vous r\u00e9ponds tout de suite. Aucune coordonn\u00e9e demand\u00e9e.',
+    hi: 'Bonjour\u00a0! Posez-moi n\u2019importe quelle question sur l\u2019achat avec une Kehilla, je vous r\u00e9ponds tout de suite. Aucune coordonn\u00e9e demand\u00e9e.',
     enNote: ''
   } : {
     ask: 'Ask us anything', sub: 'Answers right away. No details needed.', close: 'Close',
@@ -37,7 +37,7 @@
     noWa: 'Without a number we can\'t call you back, but it helps us improve our answers. Keep asking anything.',
     oops: 'Something went wrong. Please try again.',
     down: 'We couldn\'t send that just now. Please email your question to <b>closinggroupisrael@gmail.com</b> and we\'ll get back to you.',
-    retry: 'Try again', hi: 'Hi! Ask me anything about buying with a Kahila and I\'ll answer right away. No details needed.', enNote: ''
+    retry: 'Try again', hi: 'Hi! Ask me anything about buying with a Kehilla and I\'ll answer right away. No details needed.', enNote: ''
   };
   // Messages that come back from our server in English
   var SERVER_FR = {

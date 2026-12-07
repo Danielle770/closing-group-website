@@ -22,7 +22,7 @@ const BUILDER_DEFAULTS = {
   marketingPct: 1,               // advertising, sales office, staff
   incentivesPct: 3,              // discounts / 20-80 financing perks needed to sell to individuals
   horizons: [3, 6, 9, 12],       // months it might take to sell the units one by one
-  kahilaCloseMonths: 1,          // our group signs within about a month
+  kehillaCloseMonths: 1,          // our group signs within about a month
   ourFee: 0,                     // our deal-making fee, paid by the builder (₪)
   realisticMonths: 9,            // how long selling one by one realistically takes in this market
   openingGapPct: 4,              // opening offer sits this % under the target
@@ -58,7 +58,7 @@ function negotiate(a, userCfg = {}) {
 
   const costFloor = b.costTotal ? b.costTotal * (1 + b.costMarginPct / 100) : 0;
   // The price at which the builder ends up exactly as well off as selling alone over H months
-  const breakeven = scenarios.map((s) => ({ months: s.months, price: round5k(s.net + b.ourFee + main.total * b.kahilaCloseMonths) }));
+  const breakeven = scenarios.map((s) => ({ months: s.months, price: round5k(s.net + b.ourFee + main.total * b.kehillaCloseMonths) }));
   const realistic = breakeven.find((x) => x.months === b.realisticMonths) || breakeven[Math.floor(breakeven.length / 2)];
 
   // Walk-away: never above the builder's list, and never less than goodDealPct under fair value
@@ -70,8 +70,8 @@ function negotiate(a, userCfg = {}) {
   // Opening: a few percent under the target (never below his cost floor)
   const opening = round5k(Math.max(target * (1 - b.openingGapPct / 100), costFloor));
 
-  const kahilaNet = (price) => price - b.ourFee - main.total * b.kahilaCloseMonths;
-  const withUs = { opening: kahilaNet(opening), target: kahilaNet(target) };
+  const kehillaNet = (price) => price - b.ourFee - main.total * b.kehillaCloseMonths;
+  const withUs = { opening: kehillaNet(opening), target: kehillaNet(target) };
 
   const share = (u) => u.fairValue / fairTotal;
   const perUnit = units.map((u) => ({
@@ -144,7 +144,7 @@ function renderBrief(a, ng) {
 <div class="grid">
 <div class="c"><b>${ilsK(main.total)} every month</b><p>Our estimate of what these ${ng.n} unsold apartments cost him each month: interest on about ${ilsK(ng.loan)} of debt (${main.label}, ${main.ratePct.toFixed(2)}%) plus upkeep of empty units.</p></div>
 <div class="c"><b>${ilsK(ng.sellingCosts)} to sell one by one</b><p>Brokers (${b.brokerFeePct}%), marketing (${b.marketingPct}%) and buyer incentives (${b.incentivesPct}%) he avoids completely with one group signing.</p></div>
-<div class="c"><b>Cash in about ${b.kahilaCloseMonths} month${b.kahilaCloseMonths > 1 ? 's' : ''}</b><p>He closes the project, repays the bank, frees his credit line and moves his team to the next project.</p></div>
+<div class="c"><b>Cash in about ${b.kehillaCloseMonths} month${b.kehillaCloseMonths > 1 ? 's' : ''}</b><p>He closes the project, repays the bank, frees his credit line and moves his team to the next project.</p></div>
 </div>
 <h3 style="margin:34px 0 14px;font-size:26px">If he sells alone, what does he really keep?</h3>
 <div class="tbl"><table><thead><tr><th>Time to sell all units</th><th>His net, selling alone</th><th>Our price that matches it</th><th>Our target vs selling alone</th></tr></thead><tbody>${scen}</tbody></table></div>
@@ -168,7 +168,7 @@ function renderBrief(a, ng) {
 function renderPitch(a, ng, offer) {
   const { b, main } = ng;
   const price = offer || ng.target;
-  const net = price - b.ourFee - main.total * b.kahilaCloseMonths;
+  const net = price - b.ourFee - main.total * b.kehillaCloseMonths;
   const today = new Date(a.generatedAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   const rateRows = ng.rates.map((r) => `<tr><td>${esc(r.label)}</td><td>${r.ratePct.toFixed(2)}%</td><td>${ils(r.interest)}</td><td>${ils(r.total)}</td><td>${ils(r.total * 6)}</td><td>${ils(r.total * 12)}</td></tr>`).join('');
   const scen = ng.scenarios.map((s) => `<tr><td>${s.months} months</td><td>${ils(s.selling)}</td><td>${ils(s.interest + s.holding)}</td>${num(a.cfg.annualTrendPct) ? `<td>${ils(s.drift)}</td>` : ''}<td><strong>${ils(s.net)}</strong></td></tr>`).join('');
@@ -191,7 +191,7 @@ function renderPitch(a, ng, offer) {
 <section class="soft"><div class="wrap">
 <h2>Selling one by one vs. selling to our group</h2>
 <div class="tbl"><table><thead><tr><th>If selling all units takes</th><th>Brokers, marketing, incentives</th><th>Interest and upkeep</th>${num(a.cfg.annualTrendPct) ? '<th>Market change</th>' : ''}<th>What you keep</th></tr></thead><tbody>${scen}
-<tr style="background:#EAF7EF"><td><strong>Our group, this month</strong></td><td>₪0</td><td>${ils(main.total * b.kahilaCloseMonths)}</td>${num(a.cfg.annualTrendPct) ? '<td>₪0</td>' : ''}<td><strong>${ils(net)}</strong></td></tr>
+<tr style="background:#EAF7EF"><td><strong>Our group, this month</strong></td><td>₪0</td><td>${ils(main.total * b.kehillaCloseMonths)}</td>${num(a.cfg.annualTrendPct) ? '<td>₪0</td>' : ''}<td><strong>${ils(net)}</strong></td></tr>
 </tbody></table></div>
 <p class="note" style="margin-top:14px">"Selling one by one" starts from your list prices (${ilsK(ng.listTotal)}) and subtracts brokers (${b.brokerFeePct}%), marketing (${b.marketingPct}%), buyer incentives such as 20/80 terms (${b.incentivesPct}%), and the interest and upkeep while units wait to sell.${b.ourFee ? ' Our group figure is after our fee.' : ''}</p>
 </div></section>

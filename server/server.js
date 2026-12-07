@@ -1,7 +1,7 @@
 'use strict';
 /*
  * The Closing Group — sign-up API
- *   POST /api/join               join a kahila (sends email link + WhatsApp code)
+ *   POST /api/join               join a kehilla (sends email link + WhatsApp code)
  *   GET  /api/verify-email       email link target
  *   POST /api/verify-whatsapp    check the 6-digit WhatsApp code
  *   POST /api/resend-whatsapp    send a new WhatsApp code
@@ -159,9 +159,9 @@ async function sendVerifyEmail(m) {
   const area = AREAS[m.area] || 'Israel';
   const first = m.full_name ? esc(m.full_name.split(' ')[0]) : 'there';
   await sendMail(m.email, 'Confirm your email · The Closing Group',
-    `Hi ${m.full_name || 'there'},\n\nPlease confirm your email to join the kahila for ${area}:\n${link}\n\nIf you didn't sign up, you can ignore this email.\n\nThe Closing Group`,
+    `Hi ${m.full_name || 'there'},\n\nPlease confirm your email to join the kehilla for ${area}:\n${link}\n\nIf you didn't sign up, you can ignore this email.\n\nThe Closing Group`,
     emailLayout(`<h1 style="font-family:Georgia,serif;font-weight:500;font-size:30px;margin:0 0 16px">Welcome, ${first}.</h1>
-<p style="font-size:17px;line-height:1.5;margin:0 0 24px">Please confirm your email to join the kahila for ${esc(area)}.</p>
+<p style="font-size:17px;line-height:1.5;margin:0 0 24px">Please confirm your email to join the kehilla for ${esc(area)}.</p>
 <p style="margin:0 0 24px"><a href="${link}" style="display:inline-block;background:#A8522F;color:#fff;text-decoration:none;padding:14px 26px;border-radius:999px;font-weight:600">Confirm my email</a></p>
 <p style="font-size:14px;color:#6E6E73;line-height:1.5">If you didn't sign up, you can ignore this email.</p>`, m.consent_alerts ? unsub : null));
 }
@@ -181,13 +181,13 @@ async function sendWelcomeEmail(m) {
     "What you need to do now: nothing. We'll message you the moment there's news — when the builder agrees, when the group opens, when the last apartments are left. One message at a time, only when it matters.",
     'Questions? Just reply to this email, or tap the binoculars on the website and ask anything.',
   ];
-  const head = `You're in! Welcome to The Closing Group Israel${k ? ` — and to your ${k} Kahila!` : '!'}`;
+  const head = `You're in! Welcome to The Closing Group Israel${k ? ` — and to your ${k} Kehilla!` : '!'}`;
   const text = `${first ? `Hi ${first},\n\n` : ''}${head}\n\n${paras.join('\n\n')}\n\nWelcome aboard,\nRam & The Closing Group\n${cfg.siteUrl}${unsub ? `\n\nStop alerts: ${unsub}` : ''}`;
   const html = emailLayout(`<h1 style="font-family:Georgia,serif;font-weight:500;font-size:28px;line-height:1.2;margin:0 0 18px">${esc(head)}</h1>
 ${paras.map((p, i) => `<p style="font-size:16px;line-height:1.6;margin:0 0 14px">${i === 1 || i === 2 || i === 3 ? '<b>' + esc(p.split('. ')[0]) + '.</b> ' + esc(p.split('. ').slice(1).join('. ')) : esc(p)}</p>`).join('\n')}
-<p style="margin:22px 0 0"><a href="${cfg.siteUrl}/${k ? m.area + '/' : ''}" style="display:inline-block;background:#D4AF37;color:#0A0A0A;text-decoration:none;padding:13px 24px;border-radius:999px;font-weight:700">See your Kahila</a></p>
+<p style="margin:22px 0 0"><a href="${cfg.siteUrl}/${k ? m.area + '/' : ''}" style="display:inline-block;background:#D4AF37;color:#0A0A0A;text-decoration:none;padding:13px 24px;border-radius:999px;font-weight:700">See your Kehilla</a></p>
 <p style="font-size:16px;line-height:1.6;margin:22px 0 0">Welcome aboard,<br>Ram &amp; The Closing Group</p>`, unsub);
-  await sendMail(m.email, k ? `Welcome to your ${k} Kahila · The Closing Group` : 'Welcome to The Closing Group', text, html);
+  await sendMail(m.email, k ? `Welcome to your ${k} Kehilla · The Closing Group` : 'Welcome to The Closing Group', text, html);
 }
 
 async function notifyAdmin(m, isNew) {
@@ -197,7 +197,7 @@ async function notifyAdmin(m, isNew) {
     `Email: ${m.email}`, `WhatsApp: ${m.whatsapp || '-'}`, `Area: ${AREAS[m.area] || m.area}`,
     `From: ${m.country_city || '-'}`, `Community: ${m.community || '-'}`, `Who sent them: ${m.referred_by || '-'}`, `Referral link: ${m.ref || '-'}`, `Alerts consent: ${m.consent_alerts ? 'yes' : 'no'}`,
   ];
-  await sendMail(cfg.adminEmail, `${isNew ? 'New kahila member' : 'Kahila member updated'}: ${m.full_name || m.email}`, lines.join('\n'),
+  await sendMail(cfg.adminEmail, `${isNew ? 'New kehilla member' : 'Kehilla member updated'}: ${m.full_name || m.email}`, lines.join('\n'),
     emailLayout(`<pre style="font-family:inherit;font-size:15px;line-height:1.6;white-space:pre-wrap">${esc(lines.join('\n'))}</pre>`));
 }
 
@@ -348,7 +348,7 @@ app.get('/api/admin/members.csv', (req, res) => {
   const q = (v) => { const s = v == null ? '' : String(v); return /^[=+\-@]/.test(s) && !/^\+\d+$/.test(s) ? `"'${s.replace(/"/g, '""')}"` : `"${s.replace(/"/g, '""')}"`; };
   const rows = db.prepare(`SELECT ${cols.join(',')} FROM members ORDER BY created_at DESC`).all();
   res.set('Content-Type', 'text/csv; charset=utf-8');
-  res.set('Content-Disposition', 'attachment; filename="kahila-members.csv"');
+  res.set('Content-Disposition', 'attachment; filename="kehilla-members.csv"');
   res.send('﻿' + [cols.join(','), ...rows.map((r) => cols.map((c) => q(r[c])).join(','))].join('\n'));
 });
 

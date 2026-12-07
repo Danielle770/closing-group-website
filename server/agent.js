@@ -6,7 +6,7 @@
  * so whatever the team adds to the website or the Q&A is known to the agent without a restart:
  *   - assets/qa-data.js and assets/qa-data-fr.js  (the public Questions & Answers)
  *   - assets/halperin-data.js                    (the facts about each Halperin apartment)
- *   - the text of the main website pages          (what we do, how it works, the Kahilot)
+ *   - the text of the main website pages          (what we do, how it works, the Kehillot)
  * Questions it could not answer are stored (table agent_gaps, /api/admin/agent-gaps.csv) so the team can
  * add the answers to the Q&A, and from then on the agent knows them.
  *

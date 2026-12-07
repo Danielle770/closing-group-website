@@ -57,7 +57,7 @@ cd /var/www/closinggroupisrael.com && git pull && sudo bash server/setup.sh
 ## Sign-up system (first-time setup)
 
 The `server/` folder is a small Node.js API (Node 18+) for the join forms:
-join a kahila, email confirmation link, WhatsApp 6-digit code, unsubscribe, and a password-protected member list.
+join a kehilla, email confirmation link, WhatsApp 6-digit code, unsubscribe, and a password-protected member list.
 
 1. Run `sudo bash server/setup.sh` from the website folder. It:
    - installs the API in `/opt/closinggroup` (outside the public website folder)
@@ -77,7 +77,7 @@ Until email is configured, the API logs emails to `journalctl -u closinggroup` i
 
 ## Analytics (PostHog)
 
-Every page loads `assets/analytics.js` (PostHog US cloud, project "The Closing Group"). It records page views and page leaves with scroll depth, all clicks and form interactions, session replays (form inputs masked), heatmaps, dead and rage clicks, web vitals, JavaScript errors, traffic source / UTM / referrer, device, country and city, sections viewed, contact clicks (`contact_clicked`), sign-up funnel (`signup_form_started`, `signup_problem`, `kahila_joined`) and chat (`chat_opened`, `chat_question`, `chat_inquiry_sent`). Members are identified by email when they join. Visitors can switch it off on `/privacy/`.
+Every page loads `assets/analytics.js` (PostHog US cloud, project "The Closing Group"). It records page views and page leaves with scroll depth, all clicks and form interactions, session replays (form inputs masked), heatmaps, dead and rage clicks, web vitals, JavaScript errors, traffic source / UTM / referrer, device, country and city, sections viewed, contact clicks (`contact_clicked`), sign-up funnel (`signup_form_started`, `signup_problem`, `kehilla_joined`) and chat (`chat_opened`, `chat_question`, `chat_inquiry_sent`). Members are identified by email when they join. Visitors can switch it off on `/privacy/`.
 
 Data goes through our own domain at `/cgx/` (not blocked by privacy blockers, and keeps the security policy strict). **To switch it on, on the server, once:**
 

@@ -7,8 +7,8 @@
     catch (e) { return ""; }
   })();
   var FR = /^fr/i.test(document.documentElement.lang || "");
-  var KAHILA = { netanya: "Netanya", center: "Center", jerusalem: "Jerusalem" };
-  var KAHILA_FR = { netanya: "de Netanya", center: "du Centre", jerusalem: "de J\u00e9rusalem" };
+  var KEHILLA = { netanya: "Netanya", center: "Center", jerusalem: "Jerusalem" };
+  var KEHILLA_FR = { netanya: "de Netanya", center: "du Centre", jerusalem: "de J\u00e9rusalem" };
   // French wording for the sign-up messages (English stays as it was)
   var M = FR ? {
     email: "Veuillez saisir une adresse e-mail valide.",
@@ -52,8 +52,8 @@
   function srv(m) { return FR && m && SERVER_FR[m] ? SERVER_FR[m] : m; }
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
   function welcomeHTML_FR(area, firstName) {
-    var k = KAHILA_FR[area];
-    var head = "Vous y \u00eates\u00a0! Bienvenue dans The Closing Group Isra\u00ebl" + (k ? " \u2014 et dans votre Kahila " + k + "\u00a0!" : "\u00a0!");
+    var k = KEHILLA_FR[area];
+    var head = "Vous y \u00eates\u00a0! Bienvenue dans The Closing Group Isra\u00ebl" + (k ? " \u2014 et dans votre Kehilla " + k + "\u00a0!" : "\u00a0!");
     var deal = area === "netanya"
       ? "<p><b>Nous constituons un groupe pour acheter 9 appartements \u00e0 Netanya \u2014 au prix co\u00fbtant du promoteur, en dessous du prix catalogue.</b> Notre objectif\u00a0: \u00e9conomiser environ \u20aa390,000\u2013\u20aa488,000 sur un appartement standard. Le parking et le d\u00e9barras sont inclus.</p>"
       : "<p><b>Nous r\u00e9unissons des familles pour un groupe dans la r\u00e9gion " + (k || "qui vous int\u00e9resse") + ".</b> Lorsqu\u2019un promoteur acceptera de vendre ses derniers appartements termin\u00e9s \u00e0 son prix co\u00fbtant, vous serez parmi les premiers inform\u00e9s.</p>";
@@ -68,8 +68,8 @@
   }
   function welcomeHTML(area, firstName) {
     if (FR) return welcomeHTML_FR(area, firstName);
-    var k = KAHILA[area];
-    var head = "You're in! Welcome to The Closing Group Israel" + (k ? " — and to your " + k + " Kahila!" : "!");
+    var k = KEHILLA[area];
+    var head = "You're in! Welcome to The Closing Group Israel" + (k ? " — and to your " + k + " Kehilla!" : "!");
     var deal = area === "netanya"
       ? "<p><b>We're putting together a group to buy 9 apartments in Netanya — at the builder's cost, below the list price.</b> Our goal is to save roughly ₪390,000–₪488,000 on a regular apartment. Parking and storage are included.</p>"
       : "<p><b>We're gathering families for a group in " + (k ? "the " + k + " area" : "your area") + ".</b> When a builder agrees to sell his last finished apartments at his cost, you'll be among the first to know.</p>";
@@ -85,9 +85,9 @@
   function showWelcome(form, area, firstName, returning) {
     var box = document.createElement("div");
     box.innerHTML = returning && FR
-      ? '<div class="tcg-welcome" role="status" tabindex="-1"><p class="tcg-welcome-head">Bon retour' + (firstName ? ", " + esc(firstName) : "") + "\u00a0! Vous faites d\u00e9j\u00e0 partie" + (KAHILA_FR[area] ? " de la Kahila " + KAHILA_FR[area] : " du groupe") + ".</p><p>Nous avons mis \u00e0 jour vos informations. Nous vous \u00e9crirons d\u00e8s qu\u2019il y aura une vraie nouvelle.</p></div>"
+      ? '<div class="tcg-welcome" role="status" tabindex="-1"><p class="tcg-welcome-head">Bon retour' + (firstName ? ", " + esc(firstName) : "") + "\u00a0! Vous faites d\u00e9j\u00e0 partie" + (KEHILLA_FR[area] ? " de la Kehilla " + KEHILLA_FR[area] : " du groupe") + ".</p><p>Nous avons mis \u00e0 jour vos informations. Nous vous \u00e9crirons d\u00e8s qu\u2019il y aura une vraie nouvelle.</p></div>"
       : returning
-      ? '<div class="tcg-welcome" role="status" tabindex="-1"><p class="tcg-welcome-head">Welcome back' + (firstName ? ", " + esc(firstName) : "") + "! You're already in" + (KAHILA[area] ? " the " + KAHILA[area] + " Kahila" : "") + ".</p><p>We've updated your details. We'll message you the moment there's real news.</p></div>"
+      ? '<div class="tcg-welcome" role="status" tabindex="-1"><p class="tcg-welcome-head">Welcome back' + (firstName ? ", " + esc(firstName) : "") + "! You're already in" + (KEHILLA[area] ? " the " + KEHILLA[area] + " Kehilla" : "") + ".</p><p>We've updated your details. We'll message you the moment there's real news.</p></div>"
       : welcomeHTML(area, firstName);
     var el = box.firstChild;
     // The films come first, right under the welcome line — one tap away
@@ -100,7 +100,7 @@
     form.parentNode.replaceChild(el, form);
     el.focus({ preventScroll: true });
     el.scrollIntoView({ behavior: "smooth", block: "start" });
-    try { window.posthog && window.posthog.capture && window.posthog.capture("kahila_joined", { kahila: area, ref: REF || null, returning: !!returning }); } catch (e) {}
+    try { window.posthog && window.posthog.capture && window.posthog.capture("kehilla_joined", { kehilla: area, ref: REF || null, returning: !!returning }); } catch (e) {}
   }
 
   function fieldName(input) {
