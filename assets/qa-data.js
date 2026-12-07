@@ -25,31 +25,31 @@ window.CG_QA = [
 "k": "real legit scam company registered trust"
 },
 {
-"c": "What a Kahila is",
-"q": "What is a Kahila?",
-"a": "A Kahila is a community of buyers — like-minded families from overseas, speaking the same language and sharing the same culture — who buy together from one builder, at one time, in one building. Each buyer signs their own contract with the builder for their own apartment. You're not in a partnership with the other buyers, and no buyer is responsible for another buyer. And it's more than a buying group: you arrive to neighbours you already know — a soft landing in Israel, and a small new community inside your own building.",
-"k": "what is kahila group buying together meaning community"
+"c": "What a Kehilla is",
+"q": "What is a Kehilla?",
+"a": "A Kehilla is a community of buyers — like-minded families from overseas, speaking the same language and sharing the same culture — who buy together from one builder, at one time, in one building. Each buyer signs their own contract with the builder for their own apartment. You're not in a partnership with the other buyers, and no buyer is responsible for another buyer. And it's more than a buying group: you arrive to neighbours you already know — a soft landing in Israel, and a small new community inside your own building.",
+"k": "what is kehilla group buying together meaning community"
 },
 {
-"c": "What a Kahila is",
+"c": "What a Kehilla is",
 "q": "What is the secret? How can the price be so much lower?",
 "a": "There's no trick. The builder has 9 apartments sitting unsold. Selling them one by one costs him months of holding costs, marketing and agent fees. Selling all 9 at once, to a ready group, saves him all of that — so he can sell at his cost. The group's buying power is the discount. That's the whole secret.",
 "k": "secret how cheap discount why lower catch trick"
 },
 {
-"c": "What a Kahila is",
+"c": "What a Kehilla is",
 "q": "Is this a kvutzat rechisha (buying group)?",
 "a": "Not in the legal sense. The Closing Group is a coordination platform, not a purchasing association. We gather the buyers and negotiate one price; each buyer buys directly from the builder under their own contract.",
 "k": "kvutzat rechisha buying group association legal form"
 },
 {
-"c": "What a Kahila is",
+"c": "What a Kehilla is",
 "q": "Why Netanya? Why now?",
 "a": "Builders are holding a record number of unsold new homes — 83,400 at the end of 2025 — and they're quietly discounting through buyer groups rather than cutting list prices in public. Americans are the biggest group of foreign buyers, and Netanya is rising fastest. That's the window we're buying in.",
 "k": "why now netanya timing market"
 },
 {
-"c": "What a Kahila is",
+"c": "What a Kehilla is",
 "q": "Why should I trust a group of strangers?",
 "a": "You don't have to trust the group — you don't depend on them. Your contract is with the builder, your money sits with the law firm, and your rights come from Israeli law. The group only exists to get you the price.",
 "k": "trust strangers other buyers depend group"
@@ -105,7 +105,7 @@ window.CG_QA = [
 {
 "c": "Money & deposits",
 "q": "Do I get my deposit back if the group doesn't close?",
-"a": "Yes. If the kahila doesn't fill and the deal doesn't happen, your deposit is returned in full, with no fee — that's in the reservation agreement you sign before you pay anything. The trust account is for holding only; nobody makes money from held money.",
+"a": "Yes. If the kehilla doesn't fill and the deal doesn't happen, your deposit is returned in full, with no fee — that's in the reservation agreement you sign before you pay anything. The trust account is for holding only; nobody makes money from held money.",
 "k": "deposit back refund return guarantee close fail fill"
 },
 {
@@ -231,7 +231,7 @@ window.CG_QA = [
 {
 "c": "The process",
 "q": "What happens after I join?",
-"a": "You join free on the website (name, email and WhatsApp; where you're from is optional), and you're in straight away. When your kahila opens, you choose your apartment and place the ₪50,000 deposit into the law firm's trust account. Once the group is full, we negotiate one price with the builder, then everyone visits, signs their own contract on the same day, and gets the keys.",
+"a": "You join free on the website (name, email and WhatsApp; where you're from is optional), and you're in straight away. When your kehilla opens, you choose your apartment and place the ₪50,000 deposit into the law firm's trust account. Once the group is full, we negotiate one price with the builder, then everyone visits, signs their own contract on the same day, and gets the keys.",
 "k": "after join what happens next steps process"
 },
 {
@@ -271,7 +271,7 @@ window.CG_QA = [
 "k": "leader paid kickback referral 1000 commission"
 },
 {
-"c": "What a Kahila is",
+"c": "What a Kehilla is",
 "q": "Does buying this way help Israel?",
 "a": "Yes — it's a win for everyone. You pay the builder's cost. The builder sells homes that are sitting empty. And every apartment is built in Israel, by Israeli builders — your purchase supports Israeli jobs and the Israeli economy.",
 "k": "help israel economy israeli builders win win support"
@@ -291,7 +291,7 @@ window.CG_QA = [
 {
 "c": "Your privacy",
 "q": "Do you track how I use the website?",
-"a": "Yes, and we tell you openly. We use PostHog, a website analytics service, on every page. It records which pages you visit, how long you stay and how far you scroll, what you click, how you reached us, your device and browser, and your approximate country and city. It also makes recordings of how the pages moved on your screen, so we can find and fix confusing parts of the site. Anything you type into a form is hidden in those recordings. When you join a kahila, we link your visits to your membership by your email. Recordings are kept for 30 days. The data is stored by PostHog in the United States on our behalf and is never used for advertising.",
+"a": "Yes, and we tell you openly. We use PostHog, a website analytics service, on every page. It records which pages you visit, how long you stay and how far you scroll, what you click, how you reached us, your device and browser, and your approximate country and city. It also makes recordings of how the pages moved on your screen, so we can find and fix confusing parts of the site. Anything you type into a form is hidden in those recordings. When you join a kehilla, we link your visits to your membership by your email. Recordings are kept for 30 days. The data is stored by PostHog in the United States on our behalf and is never used for advertising.",
 "k": "track tracking analytics cookies posthog recording record session monitor watch spy"
 },
 {

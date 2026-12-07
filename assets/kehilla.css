@@ -1,4 +1,4 @@
-/* The Closing Group — Kahila pages: full-bleed photos, gold accents, movement. Builds on site.css. */
+/* The Closing Group — Kehilla pages: full-bleed photos, gold accents, movement. Builds on site.css. */
 
 .k-page { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif; color: #1D1D1F; background: #fff; -webkit-font-smoothing: antialiased; }
 .k-page img { display: block; }
@@ -90,7 +90,7 @@
 .k-strip figure:hover img { transform: scale(1.08); }
 .k-strip figcaption { position: absolute; left: 14px; bottom: 12px; font-size: 13px; font-weight: 600; color: #fff; background: rgba(0,0,0,.4); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); padding: 6px 12px; border-radius: 999px; }
 
-/* ---------- The Kahila: photo + steps ---------- */
+/* ---------- The Kehilla: photo + steps ---------- */
 .k-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: center; }
 .k-photo { position: relative; border-radius: 28px; overflow: hidden; aspect-ratio: 4 / 5; box-shadow: 0 40px 80px -40px rgba(0,0,0,.5); }
 .k-photo img { position: absolute; left: 0; top: -12%; width: 100%; height: 124%; object-fit: cover; will-change: transform; }

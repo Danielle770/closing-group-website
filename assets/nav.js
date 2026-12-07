@@ -14,7 +14,7 @@
   });
 })();
 
-/* ← Back on every page, and "Switch community" on every Kahila page, so a visitor is never stuck. */
+/* ← Back on every page, and "Switch community" on every Kehilla page, so a visitor is never stuck. */
 (function () {
   var top = document.querySelector('.cg-top'); if (!top) return;
   var path = location.pathname.replace(/index\.html$/, '');

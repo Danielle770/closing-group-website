@@ -155,7 +155,7 @@ function analyse(deal, compsInput, userCfg = {}, today = new Date()) {
     const parking = num(u.parking), storage = num(u.storage);
     const fairValue = benchmark * area * ff + parking * cfg.parkingValue + storage * cfg.storageValue;
     const listPrice = num(u.listPrice) || null;
-    const dealPrice = num(u.dealPrice) || null; // the negotiated kahila price, once known
+    const dealPrice = num(u.dealPrice) || null; // the negotiated kehilla price, once known
     const price = dealPrice || listPrice;
     const saving = price ? fairValue - price : null;
     return {
