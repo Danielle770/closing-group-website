@@ -67,6 +67,9 @@
       pop.querySelector(".tcg-pop-cities").textContent = d.cities;
       pop.querySelector(".tcg-pop-status").textContent = d.status;
       var go = pop.querySelector(".tcg-pop-go"); go.href = d.href;
+      var FRL = /^fr/i.test(document.documentElement.lang || "");
+      go.textContent = d.live === false ? (FRL ? "Rejoindre la liste d’attente ›" : "Join the waiting list ›") : (FRL ? "Voir ses appartements ›" : "Watch its apartments ›");
+      pop.classList.toggle("is-soon", d.live === false);
       pop.hidden = false;
       pop.classList.remove("is-in"); void pop.offsetWidth; pop.classList.add("is-in");
     }

@@ -280,3 +280,7 @@ header { background: rgba(18,18,19,0.9) !important; }
 }
 @media (prefers-reduced-motion: reduce) { .tcg-map-wrap, .tcg-card-pop { animation: none !important; } }
 
+/* City pins: projects open (gold, pulsing) and "projects published soon" (smaller, quieter, no pulse) */
+#tcg-map .tcg-soon .tcg-core { fill: #FFF1CF; opacity: .75; }
+#tcg-map .tcg-soon .tcg-label { font-size: 7px; font-weight: 500; fill: #E9D9B0; opacity: .85; }
+#tcg-map .tcg-soon:hover .tcg-label, #tcg-map .tcg-soon.is-active .tcg-label { opacity: 1; fill: #fff; }
