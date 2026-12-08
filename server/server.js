@@ -236,6 +236,10 @@ app.disable('x-powered-by');
 app.set('trust proxy', 'loopback');
 app.use(express.json({ limit: '10kb' }));
 
+// Lead details kept as separate fields (added Dec 2026). Older databases get the columns on start.
+for (const c of ['first_name', 'last_name', 'location_guess']) {
+  try { db.exec(`ALTER TABLE members ADD COLUMN ${c} TEXT`); } catch (e) { /* already there */ }
+}
 const findByEmail = db.prepare('SELECT * FROM members WHERE email = ?');
 
 app.get('/api/health', async (req, res) => {
@@ -282,6 +286,11 @@ app.post('/api/join', async (req, res) => {
     console.error('db error', e);
     return res.status(500).json({ ok: false, error: 'Something went wrong. Please try again.' });
   }
+  try {
+    db.prepare(`UPDATE members SET first_name=COALESCE(NULLIF(?, ''), first_name), last_name=COALESCE(NULLIF(?, ''), last_name),
+      location_guess=COALESCE(NULLIF(?, ''), location_guess) WHERE email=?`)
+      .run(clean(b.first_name, 60), clean(b.last_name, 60), clean(b.location_guess, 120), email);
+  } catch (e) { console.error('db error (lead details)', e); }
 
   const m = findByEmail.get(email);
   // No verification email: joining = enrolled at once. The welcome email goes in the background,
@@ -344,7 +353,7 @@ app.get('/api/admin/members.csv', (req, res) => {
   const ok = cfg.adminPassword && user === 'admin' && pass && pass.length === cfg.adminPassword.length &&
     crypto.timingSafeEqual(Buffer.from(pass), Buffer.from(cfg.adminPassword));
   if (!ok) { res.set('WWW-Authenticate', 'Basic realm="The Closing Group members"'); return res.status(401).send('Login required'); }
-  const cols = ['created_at', 'area', 'full_name', 'email', 'whatsapp', 'country_city', 'community', 'referred_by', 'ref', 'consent_alerts', 'email_verified_at', 'whatsapp_verified_at'];
+  const cols = ['created_at', 'area', 'first_name', 'last_name', 'full_name', 'email', 'whatsapp', 'country_city', 'location_guess', 'community', 'referred_by', 'ref', 'consent_alerts', 'email_verified_at', 'whatsapp_verified_at'];
   const q = (v) => { const s = v == null ? '' : String(v); return /^[=+\-@]/.test(s) && !/^\+\d+$/.test(s) ? `"'${s.replace(/"/g, '""')}"` : `"${s.replace(/"/g, '""')}"`; };
   const rows = db.prepare(`SELECT ${cols.join(',')} FROM members ORDER BY created_at DESC`).all();
   res.set('Content-Type', 'text/csv; charset=utf-8');
