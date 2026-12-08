@@ -21,7 +21,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="/assets/chat.css?v=20261111d">
 <link rel="stylesheet" href="/assets/top.css?v=20261115a">
-<script src="/assets/analytics.js?v=20261116g"></script>
+<script src="/assets/analytics.js?v=20261208L"></script>
 <script src="/assets/member.js?v=20261116b"></script>
 <link rel="alternate" hreflang="en" href="https://closinggroupisrael.com/jerusalem/">
 <link rel="alternate" hreflang="fr" href="https://closinggroupisrael.com/fr/jerusalem/">
@@ -207,11 +207,11 @@
 <p style="margin: 0; font-size: 21px; line-height: 1.45; color: #6E6E73">Gratuit. Soyez les premiers informés quand un groupe s’ouvre ou est sur le point de se clôturer.</p>
 </div>
 <form data-area="jerusalem" style="display: flex; flex-direction: column; gap: 14px">
-<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; color: #1D1D1F">Nom complet<input type="text" name="full_name" autocomplete="name" required style="min-height: 52px; border: 1px solid #D2D2D7; border-radius: 12px; padding: 0 16px; font-family: inherit; font-size: 17px; background: #FFFFFF"></label>
+<div style="display: flex; flex-wrap: wrap; gap: 14px"><label style="flex: 1 1 160px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; color: #1D1D1F">Prénom<input type="text" name="first_name" autocomplete="given-name" required maxlength="60" style="min-height: 52px; border: 1px solid #D2D2D7; border-radius: 12px; padding: 0 16px; font-family: inherit; font-size: 17px; background: #FFFFFF"></label><label style="flex: 1 1 160px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; color: #1D1D1F">Nom<input type="text" name="last_name" autocomplete="family-name" required maxlength="60" style="min-height: 52px; border: 1px solid #D2D2D7; border-radius: 12px; padding: 0 16px; font-family: inherit; font-size: 17px; background: #FFFFFF"></label></div>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; color: #1D1D1F">E-mail<input type="email" name="email" autocomplete="email" required style="min-height: 52px; border: 1px solid #D2D2D7; border-radius: 12px; padding: 0 16px; font-family: inherit; font-size: 17px; background: #FFFFFF"></label>
 <div style="display: flex; flex-wrap: wrap; gap: 14px">
-<label style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Téléphone mobile (WhatsApp)<input type="tel" name="whatsapp" autocomplete="tel" placeholder="+1 212 555 0100" style="min-height: 52px; border: 1px solid #D2D2D7; border-radius: 12px; padding: 0 16px; font-family: inherit; font-size: 17px; background: #FFFFFF"></label>
-<label style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Pays et ville (facultatif)<input type="text" name="country_city" autocomplete="address-level2" style="min-height: 52px; border: 1px solid #D2D2D7; border-radius: 12px; padding: 0 16px; font-family: inherit; font-size: 17px; background: #FFFFFF"></label>
+<label style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Téléphone mobile (WhatsApp)<input type="tel" name="whatsapp" required autocomplete="tel" placeholder="+1 212 555 0100" style="min-height: 52px; border: 1px solid #D2D2D7; border-radius: 12px; padding: 0 16px; font-family: inherit; font-size: 17px; background: #FFFFFF"></label>
+<label style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Où habitez-vous ? (pays et ville)<input type="text" name="country_city" required data-geo autocomplete="address-level2" style="min-height: 52px; border: 1px solid #D2D2D7; border-radius: 12px; padding: 0 16px; font-family: inherit; font-size: 17px; background: #FFFFFF"></label>
 </div>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Votre communauté (facultatif)<input type="text" name="community" autocomplete="organization" style="min-height: 52px; border: 1px solid #D2D2D7; border-radius: 12px; padding: 0 16px; font-family: inherit; font-size: 17px; background: #FFFFFF"></label>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Qui vous a adressé à nous ? (facultatif)<input type="text" name="referred_by" autocomplete="off" maxlength="80" placeholder="Un ami, votre rabbin ou un responsable communautaire" style="min-height: 52px; border: 1px solid #D2D2D7; border-radius: 12px; padding: 0 16px; font-family: inherit; font-size: 17px; background: #FFFFFF"></label>
@@ -239,7 +239,7 @@
 <p style="flex-basis: 100%; margin: 6px 0 0; line-height: 1.5">The Closing Group est une plateforme de marketing et de coordination, et non un groupe d’achat (kvutzat rechisha). Nous n’achetons, ne possédons, ne vendons ni ne finançons aucun bien immobilier, et nous ne détenons pas l’argent des acheteurs. Chaque acheteur signe son propre contrat avec le promoteur. Les services juridiques et bancaires sont fournis par des cabinets indépendants. <a href="/fr/terms/" style="color: #424245">Conditions</a></p>
 </div>
 </footer>
-</div><script src="/assets/site.js?v=20261116a" defer></script>
+</div><script src="/assets/site.js?v=20261208L" defer></script>
 <script src="/assets/kehilla.js?v=20261115a" defer></script>
 <script src="/assets/chat.js?v=20261115b" defer></script>
 <script src="/assets/nav.js?v=20261115a" defer></script>

@@ -12,6 +12,7 @@
   // French wording for the sign-up messages (English stays as it was)
   var M = FR ? {
     email: "Veuillez saisir une adresse e-mail valide.",
+    missing: "Veuillez remplir tous les champs : prénom, nom, e-mail, WhatsApp et lieu de résidence.",
     terms: "Veuillez accepter les Conditions d\u2019utilisation et la Politique de confidentialit\u00e9.",
     sending: "Envoi\u2026",
     soon: "Les inscriptions ouvrent tr\u00e8s bient\u00f4t. Revenez dans quelques jours.",
@@ -25,6 +26,7 @@
     verify: "V\u00e9rifier WhatsApp", again: "Envoyer un nouveau code"
   } : {
     email: "Please enter a valid email address.",
+    missing: "Please fill in every field: first name, last name, email, WhatsApp and where you live.",
     terms: "Please agree to the Terms of use and Privacy policy.",
     sending: "Sending\u2026",
     soon: "Registration opens very soon. Please check back in a few days.",
@@ -110,6 +112,8 @@
     if (input.type === "email") return "email";
     if (input.type === "tel") return "whatsapp";
     if (input.type === "checkbox") return text.indexOf("alert") > -1 ? "consent_alerts" : "consent_terms";
+    if (text.indexOf("first") > -1 || text.indexOf("prénom") > -1) return "first_name";
+    if (text.indexOf("last") > -1) return "last_name";
     if (text.indexOf("name") > -1) return "full_name";
     if (text.indexOf("country") > -1) return "country_city";
     if (text.indexOf("community") > -1) return "community";
@@ -164,6 +168,20 @@
   var MEMBER = null;
   try { MEMBER = window.cgMember && window.cgMember.get(); } catch (e) {}
 
+  // "Where do you live?" is pre-filled with a guess from the device's time zone (no lookup, nothing sent anywhere).
+  // The member confirms or corrects it; we keep the guess too, to compare with what they typed.
+  var TZ = { "America/New_York": "New York, USA", "America/Toronto": "Toronto, Canada", "America/Montreal": "Montreal, Canada",
+    "America/Vancouver": "Vancouver, Canada", "America/Chicago": "Chicago, USA", "America/Los_Angeles": "Los Angeles, USA",
+    "America/Denver": "Denver, USA", "America/Phoenix": "Phoenix, USA", "Europe/London": "London, UK", "Europe/Paris": "Paris, France",
+    "Europe/Brussels": "Brussels, Belgium", "Europe/Zurich": "Zurich, Switzerland", "Europe/Amsterdam": "Amsterdam, Netherlands",
+    "Europe/Berlin": "Germany", "Europe/Moscow": "Moscow, Russia", "Africa/Johannesburg": "Johannesburg, South Africa",
+    "Australia/Sydney": "Sydney, Australia", "Australia/Melbourne": "Melbourne, Australia", "Australia/Brisbane": "Brisbane, Australia",
+    "America/Sao_Paulo": "São Paulo, Brazil", "America/Argentina/Buenos_Aires": "Buenos Aires, Argentina", "America/Mexico_City": "Mexico City, Mexico",
+    "Asia/Jerusalem": "Israel" };
+  var GUESS = "";
+  try { GUESS = TZ[Intl.DateTimeFormat().resolvedOptions().timeZone] || ""; } catch (e) {}
+  document.querySelectorAll("input[data-geo]").forEach(function (i) { if (GUESS && !i.value) { i.value = GUESS; i.setAttribute("data-guess", GUESS); } });
+
   document.querySelectorAll("form").forEach(function (form) {
     var button = form.querySelector("button");
     if (!button) return;
@@ -183,6 +201,11 @@
         if (i.closest(".tcg-code")) return;
         data[fieldName(i)] = i.type === "checkbox" ? i.checked : i.value.trim();
       });
+      if (data.first_name !== undefined || data.last_name !== undefined) data.full_name = ((data.first_name || "") + " " + (data.last_name || "")).trim();
+      var missing = Array.prototype.filter.call(form.querySelectorAll("input[required]:not([type=checkbox])"), function (i) { return !i.value.trim() && !i.closest(".tcg-code"); });
+      if (missing.length) { message(form, M.missing); missing[0].focus(); return; }
+      var geo = form.querySelector("input[data-geo]");
+      if (geo) data.location_guess = geo.getAttribute("data-guess") || "";
       if (!data.email || data.email.indexOf("@") < 1) { message(form, M.email); return; }
       if (data.consent_terms !== true) { message(form, M.terms); return; }
       button.disabled = true;
