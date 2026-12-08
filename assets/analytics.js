@@ -129,7 +129,8 @@
         var email = String(d.email || "").trim().toLowerCase();
         if (!email) return;
         posthog.identify(email, {
-          email: email, name: d.full_name || null, whatsapp: d.whatsapp || null,
+          email: email, name: d.full_name || null, first_name: d.first_name || null, last_name: d.last_name || null, whatsapp: d.whatsapp || null,
+          location_guess: d.location_guess || null,
           country_city: d.country_city || null, community: d.community || null,
           kehilla: d.area || null, referred_by: d.referred_by || d.ref || null,
           alerts_consent: d.consent_alerts === true, is_member: true
