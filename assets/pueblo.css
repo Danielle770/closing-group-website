@@ -136,3 +136,18 @@ footer .wrap { padding-block: 28px; display: grid; gap: 8px; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 .planfig a { display: block; cursor: zoom-in; }
 @media (max-width: 520px) { .hero::after { background: linear-gradient(180deg, rgba(8,8,7,.35) 0%, rgba(8,8,7,.55) 40%, rgba(8,8,7,.88) 100%); } }
+/* Members-only prices */
+.signin { margin-top: 26px; padding-top: 20px; border-top: 1px solid #2a2823; display: grid; gap: 10px; max-width: 520px; }
+.signin p { font-size: 15px; color: var(--band-mute); }
+.signin p b { color: var(--band-ink); }
+.signin .row { display: flex; gap: 10px; flex-wrap: wrap; }
+.signin input { flex: 1 1 220px; font: 16px var(--font-body); padding: 12px 14px; border-radius: 999px; border: 1.5px solid #3a3730; background: var(--band-2); color: var(--band-ink); }
+.signin input:focus { outline: none; border-color: var(--gold); }
+.dark .formmsg.ok { color: #9fd49a; }
+.dark .formmsg.err { color: #f0a59c; }
+.prices { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 18px 0 10px; }
+.prices > div { border: 1px solid #3a3730; border-radius: var(--radius); padding: 16px 18px; display: grid; gap: 4px; background: var(--band-2); }
+.prices span { font-size: 13px; color: var(--band-mute); }
+.prices b { font-family: var(--font-display); font-weight: 400; font-size: var(--step-3); color: var(--band-ink); line-height: 1.1; }
+.prices .grp { border-color: var(--gold); background: #24211a; }
+.prices .grp b { color: var(--gold); }

@@ -14,7 +14,7 @@
 <link rel="alternate" hreflang="x-default" href="https://closinggroupisrael.com/rishon-lezion/pueblo/">
 <script src="/assets/analytics.js?v=20261116g"></script>
 <script src="/assets/member.js?v=20261116b"></script>
-<link rel="stylesheet" href="/assets/pueblo.css?v=20261208a">
+<link rel="stylesheet" href="/assets/pueblo.css?v=20261208b">
 </head>
 <body>
 
@@ -162,15 +162,23 @@
     <div>
       <span class="eyebrow">Prix</span>
       <h2 id="price-h">Les prix sont réservés aux membres inscrits.</h2>
-      <div class="join-only">
+      <div id="price-out">
         <p class="lede">Le prix normal et le prix de groupe de Pueblo Phase B ne sont visibles que par les membres inscrits. L’inscription est gratuite, sans paiement ni engagement.</p>
         <div class="actions" style="margin-top:18px"><a class="btn" href="/fr/center/#join">Inscrivez-vous gratuitement pour voir les prix</a></div>
+        <form class="signin" id="signin" novalidate>
+          <p><b>Déjà membre ?</b> Entrez votre e-mail et nous vous enverrons un lien de connexion pour cet appareil.</p>
+          <div class="row"><input name="email" type="email" autocomplete="email" required aria-label="Votre e-mail" placeholder="vous@exemple.com"><button class="btn ghost" type="submit">Envoyer le lien</button></div>
+          <p class="formmsg" id="signinmsg" role="status" aria-live="polite"></p>
+        </form>
       </div>
-      <div class="member-only">
-        <div class="saving">
-          <b>[Prix membres]</b>
-          NOTE D’APERÇU : le prix normal et le prix de groupe s’afficheront ici pour les membres connectés, une fois l’accès membre relié. Ils ne figurent pas dans le code de cette page.
+      <div id="price-in" hidden>
+        <p class="lede" id="price-hi"></p>
+        <div class="prices">
+          <div><span>Prix normal, à partir de</span><b id="p-list"></b></div>
+          <div class="grp"><span>Prix de groupe pour les membres</span><b id="p-group"></b></div>
         </div>
+        <p class="cap" id="p-note"></p>
+        <p class="cap">Le prix final n’est fixé que dans le contrat signé.</p>
       </div>
     </div>
     <div>
@@ -213,7 +221,7 @@
   </div>
 </footer>
 
-<script src="/assets/pueblo.js?v=20261208a" defer></script>
+<script src="/assets/pueblo.js?v=20261208b" defer></script>
 <script src="/assets/chat.js?v=20261115b" defer></script>
 <script src="/assets/install.js?v=20261116a" defer></script>
 </body>
