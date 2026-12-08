@@ -43,7 +43,10 @@ const cfg = {
   waContentSid: env.TWILIO_WHATSAPP_CONTENT_SID || '', // approved WhatsApp template (needed outside the 24-hour window)
 };
 const CONSENT_VERSION = '2026-11-09';
-const AREAS = { netanya: 'Netanya', center: 'the Center', jerusalem: 'Jerusalem', home: 'any area' };
+const AREAS = { netanya: 'Netanya', center: 'the Center', jerusalem: 'Jerusalem', home: 'any area',
+  // A Kehilla for every city on the map (Dec 2026)
+  hadera: 'Hadera', raanana: "Ra'anana", 'tel-aviv': 'Tel Aviv', 'rishon-lezion': 'Rishon LeZion', lod: 'Lod',
+  'petah-tikva': 'Petah Tikva', 'ramat-gan': 'Ramat Gan', modiin: "Modi'in", 'beit-shemesh': 'Beit Shemesh', 'beer-sheva': "Be'er Sheva" };
 
 // ---------- database ----------
 fs.mkdirSync(path.dirname(cfg.dbPath), { recursive: true });
@@ -168,7 +171,7 @@ async function sendVerifyEmail(m) {
 
 // Welcome: the same words the member sees on screen. Goes out once email sending works.
 async function sendWelcomeEmail(m) {
-  const k = { netanya: 'Netanya', center: 'Center', jerusalem: 'Jerusalem' }[m.area];
+  const k = m.area && m.area !== 'home' ? (m.area === 'center' ? 'Center' : AREAS[m.area]) : undefined;
   const unsub = m.consent_alerts ? `${cfg.siteUrl}/api/unsubscribe?token=${m.unsubscribe_token}` : null;
   const first = m.full_name ? m.full_name.split(' ')[0] : '';
   const deal = m.area === 'netanya'
