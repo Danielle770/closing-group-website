@@ -6,6 +6,8 @@
    - A member is NEVER shown a join form again on this device: every join section (home, Netanya, Center,
      Jerusalem, and the French pages) shows "Welcome back, [name], you're already in the [area] Kehilla" instead,
      with the apartment films one tap away. The form is hidden from the first paint (class on <html>).
+   - On every Kehilla page a member sees a Kehilla switcher: one tap to look at another Kehilla, one tap to make
+     it theirs. Views and switches are tracked in PostHog to warm the lead.
    First-time visitors are never redirected.
    Loaded in <head> so the redirect happens before the front page paints. */
 (function () {
@@ -133,6 +135,68 @@
     });
     if (shown) track("member_recognised", { kehilla: m.area || null, page: location.pathname });
   });
+
+  // 2b) Kehilla switcher (members only, on every Kehilla page): one tap to look at another Kehilla,
+  //     and one tap to make the Kehilla they're looking at their own. Every view and switch goes to
+  //     PostHog on the member's profile, so we can see which Kehillot each lead is warming to.
+  var here = null;
+  Object.keys(KEHILLOT).forEach(function (id) { if (path.slice(-KEHILLOT[id].path.length) === KEHILLOT[id].path) here = id; });
+  if (here) {
+    track("kehilla_viewed", { kehilla: here, own_kehilla: m.area || null, own: here === m.area });
+    try { window.posthog && posthog.people && posthog.people.set({ last_kehilla_viewed: here }); } catch (e) {}
+    onReady(function () { setTimeout(function () { switcher(here); }, 0); });
+  }
+  function switcher(here) {
+    var css = document.createElement("style");
+    css.textContent =
+      ".cg-ks{background:#0A0A0A;color:#F5F5F7;font-family:Inter,system-ui,sans-serif;border-bottom:1px solid rgba(212,175,55,.35)}" +
+      ".cg-ks-in{max-width:1240px;margin:0 auto;padding:10px max(22px,env(safe-area-inset-right,0px)) 10px max(22px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}" +
+      ".cg-ks-l{font-size:14px;color:#A1A1A6;margin:0}" +
+      ".cg-ks-tabs{display:flex;gap:8px;flex-wrap:wrap}" +
+      ".cg-ks a.cg-ks-tab{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #3a3730;color:#F5F5F7;text-decoration:none;font-size:15px;font-weight:500}" +
+      ".cg-ks a.cg-ks-tab:hover{border-color:#D4AF37}" +
+      ".cg-ks a.cg-ks-tab[aria-current=page]{background:#D4AF37;border-color:#D4AF37;color:#0A0A0A;font-weight:600}" +
+      ".cg-ks-mine{font-size:12px;opacity:.8}" +
+      ".cg-ks button{min-height:40px;padding:0 18px;border-radius:999px;border:1.5px solid #D4AF37;background:none;color:#D4AF37;font:600 15px Inter,system-ui,sans-serif;cursor:pointer;margin-left:auto}" +
+      ".cg-ks button:hover{background:#D4AF37;color:#0A0A0A}" +
+      ".cg-ks a:focus-visible,.cg-ks button:focus-visible{outline:3px solid #D4AF37;outline-offset:2px}" +
+      ".cg-ks-ok{font-size:14px;color:#9fd49a;margin:0 0 0 auto}" +
+      "@media (max-width:560px){.cg-ks button,.cg-ks-ok{margin-left:0}}";
+    document.head.appendChild(css);
+    var bar = document.createElement("nav");
+    bar.className = "cg-ks";
+    bar.setAttribute("aria-label", FR ? "Changer de Kehilla" : "Switch Kehilla");
+    function draw() {
+      var tabs = Object.keys(KEHILLOT).map(function (id) {
+        var cur = id === here ? ' aria-current="page"' : "";
+        var mine = id === m.area ? ' <span class="cg-ks-mine">' + (FR ? "· la vôtre" : "· yours") + "</span>" : "";
+        return '<a class="cg-ks-tab" data-k="' + id + '" href="' + KEHILLOT[id].path + '"' + cur + ">" + esc(FR ? KEHILLOT[id].name.replace(/^de /, "") : KEHILLOT[id].name) + mine + "</a>";
+      }).join("");
+      var act = here === m.area ? "" :
+        '<button type="button">' + (FR ? "En faire ma Kehilla" : "Make this my Kehilla") + "</button>";
+      bar.innerHTML = '<div class="cg-ks-in"><p class="cg-ks-l">' + (FR ? "Kehillot :" : "Kehillot:") + '</p><div class="cg-ks-tabs">' + tabs + "</div>" + act + "</div>";
+      var b = bar.querySelector("button");
+      if (b) b.addEventListener("click", function () {
+        var from = m.area || null;
+        m.area = here; set(m); k = KEHILLOT[here];
+        track("kehilla_switched", { from: from, to: here });
+        try { window.posthog && posthog.people && posthog.people.set({ kehilla: here }); } catch (e) {}
+        draw();
+        var ok = document.createElement("p");
+        ok.className = "cg-ks-ok"; ok.setAttribute("role", "status");
+        ok.textContent = FR ? "C’est fait : la Kehilla " + KEHILLOT[here].name + " est maintenant la vôtre." : "Done: the " + KEHILLOT[here].name + " Kehilla is now yours.";
+        bar.querySelector(".cg-ks-in").appendChild(ok);
+      });
+    }
+    draw();
+    bar.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a.cg-ks-tab");
+      if (a && a.getAttribute("data-k") !== here) track("kehilla_switcher_clicked", { from_page: here, to: a.getAttribute("data-k"), own_kehilla: m.area || null });
+    });
+    var top = document.querySelector(".cg-top");
+    var after = top && top.nextElementSibling && top.nextElementSibling.classList.contains("cg-sub") ? top.nextElementSibling : top;
+    if (after) after.insertAdjacentElement("afterend", bar); else document.body.insertBefore(bar, document.body.firstChild);
+  }
 
   // 3) Their Kehilla page (or the front page if they joined without a Kehilla) → "Welcome back" bar, once per visit
   var onTheirPage = k ? path.slice(-k.path.length) === k.path : isHome;
