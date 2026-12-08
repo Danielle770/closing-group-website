@@ -10,6 +10,7 @@ Static website for **closinggroupisrael.com**. Plain HTML, CSS and JavaScript, n
 | `/netanya/` | `netanya/index.html` |
 | `/center/` | `center/index.html` |
 | `/jerusalem/` | `jerusalem/index.html` |
+| `/rishon-lezion/pueblo/` | `rishon-lezion/pueblo/index.html` (Pueblo Phase B project page; French at `/fr/rishon-lezion/pueblo/`) |
 | `/how-it-works/` | `how-it-works/index.html` |
 | `/accessibility/`, `/privacy/`, `/terms/` | legal pages |
 | `/verified/`, `/unsubscribed/` | confirmation pages |
