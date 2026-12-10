@@ -1,0 +1,26 @@
+# The Closing Group: public pages are open to people, search engines and AI agents.
+# Agent guide: https://closinggroupisrael.com/agents/  ·  Summary for AI: /llms.txt
+
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /cgx/
+Disallow: /verified/
+Disallow: /unsubscribed/
+Disallow: /fr/verified/
+Disallow: /fr/unsubscribed/
+
+# Bulk dataset crawlers that copy whole sites (no search or assistant use). Blocked.
+User-agent: CCBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: Diffbot
+Disallow: /
+
+User-agent: omgili
+Disallow: /
+
+Sitemap: https://closinggroupisrael.com/sitemap.xml
