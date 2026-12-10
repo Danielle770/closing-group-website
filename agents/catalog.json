@@ -1,0 +1,187 @@
+{
+  "name": "The Closing Group",
+  "url": "https://closinggroupisrael.com/",
+  "agentGuide": "https://closinggroupisrael.com/agents/",
+  "updated": "2026-12-11",
+  "summary": "Israel-wide platform where buyers abroad join a Kehilla (community) per city and buy a builder’s remaining finished or nearly finished apartments together, at the builder’s cost. No agent fees or legal fees for buyers.",
+  "rules": {
+    "prices": "Members only. Join a Kehilla (free) to see list and group prices.",
+    "address": "Street name only; exact building number is never published.",
+    "deposits": "Arranged one-on-one with a person from our team and the partner law firm. Never online through an agent.",
+    "bulkAccess": "Do not crawl in bulk or submit join forms in volume."
+  },
+  "kehillot": [
+    {
+      "name": "The Netanya Kehilla (community)",
+      "cities": [
+        "Netanya",
+        "Hadera"
+      ],
+      "status": "First apartments ready to view",
+      "url": "https://closinggroupisrael.com/netanya/",
+      "projects": [
+        {
+          "name": "Halperin Street, Netanya",
+          "street": "Halperin Street",
+          "city": "Netanya",
+          "distanceToBeach": "about 250 metres",
+          "stage": "Final works; builder’s estimated handover March 2027",
+          "shared": {
+            "Kitchen": "Dekel master kitchen, fitted by the builder",
+            "Air conditioning": "Central AC, plus a separate unit in the parents' bedroom",
+            "Gas": "Gas hot water, a gas point on the balcony, and a gas heater",
+            "Floors": "Large-format tiles, already laid",
+            "Balcony tap": "Water tap on the balcony",
+            "Parking & storage": "One parking space and a storage room",
+            "Handover": "Estimated March 2027"
+          },
+          "url": "https://closinggroupisrael.com/netanya/halperin/",
+          "units": [
+            {
+              "unit": "65",
+              "type": "Penthouse",
+              "bedrooms": 4,
+              "bedroomsNote": "includes a mamad (safe room)",
+              "bathrooms": "3 en-suite + guest toilet",
+              "interiorSqm": 170,
+              "outdoorSqm": 40,
+              "outdoorType": "terrace",
+              "floor": 18,
+              "view": "Sea and city",
+              "price": "members only",
+              "url": "https://closinggroupisrael.com/netanya/halperin/#apt-65"
+            },
+            {
+              "unit": "63",
+              "type": "Penthouse",
+              "bedrooms": 4,
+              "bedroomsNote": "includes a mamad (safe room)",
+              "bathrooms": "3 en-suite + guest toilet",
+              "interiorSqm": 182,
+              "outdoorSqm": 76,
+              "outdoorType": "terrace",
+              "floor": 17,
+              "view": "Sea and city",
+              "price": "members only",
+              "url": "https://closinggroupisrael.com/netanya/halperin/#apt-63"
+            },
+            {
+              "unit": "61",
+              "type": "Apartment",
+              "bedrooms": 4,
+              "bathrooms": "2.5",
+              "interiorSqm": 125,
+              "outdoorSqm": 14,
+              "outdoorType": "balcony",
+              "floor": 16,
+              "view": null,
+              "price": "members only",
+              "url": "https://closinggroupisrael.com/netanya/halperin/#apt-61"
+            },
+            {
+              "unit": "60",
+              "type": "Apartment",
+              "bedrooms": 3,
+              "bathrooms": "2.5",
+              "interiorSqm": 114,
+              "outdoorSqm": 13.5,
+              "outdoorType": "balcony",
+              "floor": 16,
+              "view": null,
+              "price": "members only",
+              "url": "https://closinggroupisrael.com/netanya/halperin/#apt-60"
+            },
+            {
+              "unit": "54",
+              "type": "Apartment",
+              "bedrooms": 4,
+              "bathrooms": "2.5",
+              "interiorSqm": 123,
+              "outdoorSqm": 14,
+              "outdoorType": "balcony",
+              "floor": null,
+              "view": null,
+              "price": "members only",
+              "url": "https://closinggroupisrael.com/netanya/halperin/#apt-54"
+            },
+            {
+              "unit": "53",
+              "type": "Apartment",
+              "bedrooms": 4,
+              "bathrooms": "2.5",
+              "interiorSqm": 125,
+              "outdoorSqm": 14,
+              "outdoorType": "balcony",
+              "floor": 14,
+              "view": "City, sea between the towers",
+              "price": "members only",
+              "url": "https://closinggroupisrael.com/netanya/halperin/#apt-53"
+            },
+            {
+              "unit": "49",
+              "type": "Apartment",
+              "bedrooms": 4,
+              "bathrooms": "2.5",
+              "interiorSqm": 125,
+              "outdoorSqm": 14,
+              "outdoorType": "balcony",
+              "floor": 13,
+              "view": null,
+              "price": "members only",
+              "url": "https://closinggroupisrael.com/netanya/halperin/#apt-49"
+            },
+            {
+              "unit": "45",
+              "type": "Apartment",
+              "bedrooms": 4,
+              "bathrooms": "2.5",
+              "interiorSqm": 125,
+              "outdoorSqm": 14,
+              "outdoorType": "balcony",
+              "floor": 12,
+              "view": null,
+              "price": "members only",
+              "url": "https://closinggroupisrael.com/netanya/halperin/#apt-45"
+            },
+            {
+              "unit": "42",
+              "type": "Apartment",
+              "bedrooms": 4,
+              "bathrooms": "2.5",
+              "interiorSqm": 123,
+              "outdoorSqm": 14,
+              "outdoorType": "balcony",
+              "floor": null,
+              "view": "Sea between the towers",
+              "price": "members only",
+              "url": "https://closinggroupisrael.com/netanya/halperin/#apt-42"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Tel Aviv–Jaffa Kehilla (community)",
+      "cities": [
+        "Tel Aviv–Jaffa",
+        "Ramat Gan",
+        "Givatayim",
+        "Givat Shmuel"
+      ],
+      "status": "Now forming",
+      "url": "https://closinggroupisrael.com/center/",
+      "projects": []
+    },
+    {
+      "name": "The Jerusalem Kehilla (community)",
+      "cities": [
+        "Jerusalem",
+        "Beit Shemesh",
+        "Modi’in"
+      ],
+      "status": "Now forming",
+      "url": "https://closinggroupisrael.com/jerusalem/",
+      "projects": []
+    }
+  ]
+}
