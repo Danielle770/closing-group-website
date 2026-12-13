@@ -202,3 +202,6 @@ footer .wrap { padding-block: 28px; display: grid; gap: 8px; }
 .tbc { display: inline-block; font: 600 12px/1 Inter, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #B8892B; border: 1px dashed currentColor; border-radius: 6px; padding: 4px 7px; vertical-align: middle; }
 .facts .tbc { color: var(--gold); }
 .apt-line b { font-family: inherit; font-size: inherit; font-weight: 700; color: var(--gold); }
+
+.fn { font-size: .7em; vertical-align: super; line-height: 0; margin-left: 1px; color: inherit; }
+.fn-note { font-size: 12px; line-height: 1.5; opacity: .75; margin: 12px 0 0; }
