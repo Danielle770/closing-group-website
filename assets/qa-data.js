@@ -57,7 +57,7 @@ window.CG_QA = [
 {
 "c": "Price & saving",
 "q": "How much will I save?",
-"a": "Our goal is the builder's cost — typically hundreds of thousands of shekels below the list price. On the Netanya group of 9 apartments, the list total is ₪34,275,000 and the group price is ₪29.1–30.2 million, so the group aims to save ₪4.1–5.1 million, or ₪390,000–₪488,000 per regular apartment. That's a target range, not a guarantee. The exact figure is set in negotiation and shown next to real reported deals, so you can judge it yourself.",
+"a": "Our goal is the builder's cost — typically hundreds of thousands of shekels below the list price. On the Netanya group of 9 apartments, the group aims to save ₪4.1–5.1 million, or ₪390,000–₪488,000 per regular apartment. That's a target range, not a guarantee. The group price itself is never published: it is given only to the Kehilla (community) members once the group forms. The exact figure is set in negotiation and shown next to real reported deals, so you can judge it yourself.",
 "k": "save saving how much discount price cheap"
 },
 {

@@ -192,6 +192,15 @@
   try { GUESS = TZ[Intl.DateTimeFormat().resolvedOptions().timeZone] || ""; } catch (e) {}
   document.querySelectorAll("input[data-geo]").forEach(function (i) { if (GUESS && !i.value) { i.value = GUESS; i.setAttribute("data-guess", GUESS); } });
 
+  // Join forms carry a short-lived form token from the server (bot check: no token, or filled in too fast, is refused).
+  var FT = "";
+  function getFT() { return fetch("/api/form-token", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) { FT = j.ft || ""; return FT; }).catch(function () { return ""; }); }
+  if (document.querySelector("form[data-area]")) getFT();
+  var SIGNIN = FR ? "Vous \u00eates d\u00e9j\u00e0 membre. Nous vous avons envoy\u00e9 par e-mail un lien de connexion pour cet appareil."
+                  : "You're already a member. We've emailed you a sign-in link for this device.";
+  var TALK = FR ? "Nous aimerions vous parler personnellement. Laissez votre num\u00e9ro et nous vous appellerons."
+                : "We would like to speak with you personally. Leave your number and we will call you.";
+
   document.querySelectorAll("form").forEach(function (form) {
     var button = form.querySelector("button");
     if (!button) return;
@@ -234,8 +243,11 @@
       if (data.consent_terms !== true) { message(form, M.terms); return; }
       button.disabled = true;
       message(form, M.sending, true);
-      post("/api/join", data)
+      (FT ? Promise.resolve(FT) : getFT())
+        .then(function (ft) { data.ft = ft; return post("/api/join", data); })
         .then(function (j) {
+          if (j.talk_to_us) { message(form, TALK); return; }
+          if (j.ok && j.signin === "email") { message(form, SIGNIN, true); return; }
           if (j.status === 404 || j.status === 502 || j.status === 503) { message(form, M.soon); return; }
           if (!j.ok) { message(form, srv(j.error) || M.oops); return; }
           try { window.cgAnalytics && window.cgAnalytics.member(data); } catch (e) {}

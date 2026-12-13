@@ -73,7 +73,9 @@
   fetch("/api/member/project/" + PROJECT, { credentials: "same-origin", cache: "no-store" })
     .then(function (r) { return r.json().catch(function () { return {}; }); })
     .then(function (j) {
+      if (j && j.talk_to_us) { notMine(j); return; }  // stopped account or Kehilla limit: "leave your number"
       if (!j || !j.member) return;                 // not signed in: keep the join + sign-in view
+      if (j.ok === false) { notMine(j); return; }  // another Kehilla's project: no prices
       out.hidden = true; inn.hidden = false;
       var p = j.project || {};
       document.getElementById("price-hi").textContent = T.hi(j.name);
@@ -84,6 +86,41 @@
       try { window.posthog && posthog.capture("member_prices_viewed", { project: PROJECT }); } catch (e) {}
     })
     .catch(function () {});
+
+  // Another Kehilla's project, or a stopped account: no prices. One button to move here (counts toward the limit
+  // of 2 Kehillot a member can choose himself), or, when stopped, "leave your number".
+  function notMine(j) {
+    out.hidden = true; inn.hidden = false;
+    inn.querySelector(".prices") && (inn.querySelector(".prices").hidden = true);
+    var hi = document.getElementById("price-hi"), note = document.getElementById("p-note");
+    if (j.talk_to_us) { hi.textContent = j.message || (FR ? TT.talk : TE.talk); callbackForm(note); return; }
+    hi.textContent = FR ? TT.other : TE.other;
+    note.textContent = "";
+    var b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = FR ? TT.move : TE.move;
+    b.addEventListener("click", function () {
+      b.disabled = true;
+      fetch("/api/member/kehilla", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kehilla: PROJECT }) })
+        .then(function (r) { return r.json(); })
+        .then(function (x) { if (x.ok) location.reload(); else if (x.talk_to_us) { b.remove(); hi.textContent = x.message; callbackForm(note); } else { b.disabled = false; note.textContent = x.error || ""; } })
+        .catch(function () { b.disabled = false; });
+    });
+    note.appendChild(b);
+  }
+  function callbackForm(where) {
+    where.textContent = "";
+    var f2 = document.createElement("form"); f2.setAttribute("data-skip-join", "");
+    f2.innerHTML = '<input type="tel" name="whatsapp" required autocomplete="tel" placeholder="+1 212 555 0100" aria-label="WhatsApp"> <button type="submit" class="btn">' + (FR ? TT.call : TE.call) + "</button>";
+    f2.addEventListener("submit", function (e) {
+      e.preventDefault();
+      fetch("/api/member/callback", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ whatsapp: f2.whatsapp.value.trim(), note: location.pathname }) })
+        .then(function (r) { return r.json(); }).then(function (x) { where.textContent = x.message || (FR ? TT.thanks : TE.thanks); }).catch(function () {});
+    });
+    where.appendChild(f2);
+  }
+  var TE = { other: "This project's prices are only for its own Kehilla (community) members.", move: "Move to this Kehilla (community)",
+    talk: "We would like to speak with you personally. Leave your number and we will call you.", call: "Call me", thanks: "Thank you. We will call you." };
+  var TT = { other: "Les prix de ce projet sont r\u00e9serv\u00e9s aux membres de sa Kehilla (communaut\u00e9).", move: "Rejoindre cette Kehilla (communaut\u00e9)",
+    talk: "Nous aimerions vous parler personnellement. Laissez votre num\u00e9ro et nous vous appellerons.", call: "Appelez-moi", thanks: "Merci. Nous vous appellerons." };
 
   var f = document.getElementById("signin"), msg = document.getElementById("signinmsg");
   if (!f) return;
