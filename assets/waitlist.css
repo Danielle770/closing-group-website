@@ -14,3 +14,23 @@
 .ws-n { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #0A0A0A; color: #D4AF37; display: grid; place-items: center; font-weight: 700; }
 .ws-steps h3 { margin: 0 0 6px; font-size: 19px; }
 .ws-steps p { margin: 0; color: #424245; line-height: 1.5; }
+
+/* Mystery Project cards (Lod, Hadera, North Tel Aviv): anonymous by design. No builder, no project name,
+   no address, no pictures, no plans and no price number: city, specs, and the list. */
+.mc-wrap { background: #F5F5F7; padding: 100px 22px; }
+.mc-card { max-width: 760px; margin: 0 auto; background: #0A0A0A; color: #F5F5F7; border-radius: 28px; padding: clamp(28px, 5vw, 52px); border: 1px solid rgba(212,175,55,.45); box-shadow: 0 30px 60px -30px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 22px; }
+.mc-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.mc-label { display: inline-flex; align-items: center; gap: 10px; font: 700 13px/1 Inter, system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #0A0A0A; background: #D4AF37; border-radius: 999px; padding: 9px 16px; }
+.mc-q { font: 600 15px/1 "Newsreader", Georgia, serif; }
+.mc-city { margin: 0; font: 600 clamp(40px, 7vw, 72px)/1 "Newsreader", Georgia, serif; letter-spacing: -.02em; color: #fff; }
+.mc-specs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid #2a2823; }
+.mc-specs li { display: grid; grid-template-columns: minmax(120px, 34%) 1fr; gap: 14px; padding: 13px 0; border-bottom: 1px solid #2a2823; font-size: 17px; line-height: 1.45; }
+.mc-specs li > span:first-child { color: #A1A1A6; font-size: 15px; }
+.mc-types { display: grid; gap: 4px; }
+.mc-price { margin: 0; font: 500 22px/1.3 "Newsreader", Georgia, serif; color: #D4AF37; }
+.mc-honest { margin: 0; font-size: 18px; line-height: 1.5; color: #E8E8ED; }
+.mc-btn { align-self: flex-start; background: #D4AF37; color: #0A0A0A !important; text-decoration: none; padding: 0 30px; min-height: 54px; border-radius: 999px; font-size: 17px; font-weight: 700; display: inline-flex; align-items: center; }
+.mc-btn:hover { background: #E6C451; }
+.mc-note { margin: 0; font-size: 14px; color: #A1A1A6; line-height: 1.5; }
+.mc-flag { font-size: 14px; color: #A1A1A6; }
+@media (max-width: 560px) { .mc-specs li { grid-template-columns: 1fr; gap: 2px; } .mc-btn { align-self: stretch; justify-content: center; } }

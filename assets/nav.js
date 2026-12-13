@@ -20,7 +20,7 @@
   var path = location.pathname.replace(/index\.html$/, '');
   var FR = /^fr/i.test(document.documentElement.lang || ''), P = FR ? '/fr' : '';
   var L = FR ? { sw: 'Changer de communaut\u00e9', here: ' \u00b7 vous \u00eates ici', back: 'Retour' } : { sw: 'Switch community', here: ' \u00b7 you\'re here', back: 'Back' };
-  var K = FR ? [['/fr/netanya/', 'Netanya'], ['/fr/center/', 'Centre'], ['/fr/jerusalem/', 'J\u00e9rusalem']] : [['/netanya/', 'Netanya'], ['/center/', 'Center'], ['/jerusalem/', 'Jerusalem']];
+  var K = FR ? [['/fr/netanya/', 'Netanya'], ['/fr/center/', 'Centre'], ['/fr/jerusalem/', 'J\u00e9rusalem']] : [['/netanya/', 'Netanya'], ['/raanana/', 'Ra\u2019anana'], ['/hadera/', 'Hadera'], ['/tel-aviv/', 'North Tel Aviv'], ['/center/', 'Tel Aviv\u2013Jaffa'], ['/rishon-lezion/', 'Rishon LeZion'], ['/lod/', 'Lod'], ['/jerusalem/', 'Jerusalem'], ['/modiin/', 'Modi\u2019in'], ['/ashdod/', 'Ashdod'], ['/beer-sheva/', 'Be\u2019er Sheva']];
   var here = null; K.forEach(function (k) { if (path.slice(-k[0].length) === k[0]) here = k; });
   var isHome = path === P + '/' || /\/preview\/$/.test(path);
   var sameSite = false; try { sameSite = !!document.referrer && new URL(document.referrer).origin === location.origin && document.referrer !== location.href; } catch (e) {}

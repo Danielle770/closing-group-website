@@ -7,8 +7,14 @@
     catch (e) { return ""; }
   })();
   var FR = /^fr/i.test(document.documentElement.lang || "");
-  var KEHILLA = { netanya: "Netanya", center: "Center", jerusalem: "Jerusalem" };
+  var KEHILLA = { netanya: "Netanya", center: "Center", jerusalem: "Jerusalem",
+    // A Kehilla (community) for every city on the map (Dec 2026)
+    hadera: "Hadera", raanana: "Ra\u2019anana", "tel-aviv": "North Tel Aviv", "rishon-lezion": "Rishon LeZion", lod: "Lod",
+    modiin: "Modi\u2019in", ashdod: "Ashdod", "beer-sheva": "Be\u2019er Sheva",
+    "petah-tikva": "Petah Tikva", "ramat-gan": "Ramat Gan", "beit-shemesh": "Beit Shemesh" };
   var KEHILLA_FR = { netanya: "de Netanya", center: "du Centre", jerusalem: "de J\u00e9rusalem" };
+  // What kind of page each Kehilla has: a live project (prices for members), a mystery project (price once the group forms)
+  var LIVE = { "rishon-lezion": 1, raanana: 1 }, MYSTERY = { hadera: 1, "tel-aviv": 1, lod: 1 };
   // French wording for the sign-up messages (English stays as it was)
   var M = FR ? {
     email: "Veuillez saisir une adresse e-mail valide.",
@@ -63,7 +69,7 @@
       '<p class="tcg-welcome-head"><span aria-hidden="true">\ud83c\udf89 </span>' + esc(head) + "</p>" +
       (firstName ? "<p>Ravis de vous compter parmi nous, " + esc(firstName) + ". Vous faites partie des tout premiers inscrits \u2014 et c\u2019est une bonne place. Voici la suite\u00a0:</p>" : "<p>Vous faites partie des tout premiers inscrits \u2014 et c\u2019est une bonne place. Voici la suite\u00a0:</p>") +
       deal +
-      "<p><b>Vous ne payez rien maintenant et vous ne vous engagez \u00e0 rien.</b> \u00c0 l\u2019ouverture du groupe, nous vous montrerons les vrais appartements, les vrais prix et la v\u00e9rification du juste prix. Si vous en choisissez un, votre acompte de \u20aa50,000 est vers\u00e9 directement sur le compte s\u00e9questre de notre cabinet d\u2019avocats partenaire \u2014 jamais \u00e0 nous. Les acheteurs ne paient ni frais d\u2019agence ni frais juridiques\u00a0; c\u2019est le promoteur qui paie.</p>" +
+      "<p><b>Vous ne payez rien maintenant et vous ne vous engagez \u00e0 rien.</b> \u00c0 l\u2019ouverture du groupe, nous vous montrerons les vrais appartements, les vrais prix et la v\u00e9rification du juste prix. Si vous en choisissez un, votre acompte est vers\u00e9 directement sur le compte s\u00e9questre de notre cabinet d\u2019avocats partenaire \u2014 jamais \u00e0 nous. Les acheteurs ne paient ni frais d\u2019agence ni frais juridiques\u00a0; c\u2019est le promoteur qui paie.</p>" +
       "<p><b>Ce que vous avez \u00e0 faire maintenant\u00a0: rien.</b> Nous vous \u00e9crirons d\u00e8s qu\u2019il y aura du nouveau \u2014 quand le promoteur donnera son accord, quand le groupe ouvrira, quand il ne restera que les derniers appartements. Un message \u00e0 la fois, seulement quand c\u2019est important.</p>" +
       '<p>Des questions\u00a0? Touchez les jumelles <span aria-hidden="true">\ud83d\udd2d</span> en bas de la page et demandez-nous ce que vous voulez.</p>' +
       '<p class="tcg-welcome-sign">Bienvenue \u00e0 bord,<br>Ram &amp; The Closing Group</p></div>';
@@ -72,14 +78,18 @@
     if (FR) return welcomeHTML_FR(area, firstName);
     var k = KEHILLA[area];
     var head = "You're in! Welcome to The Closing Group Israel" + (k ? " — and to your " + k + " Kehilla!" : "!");
-    var deal = area === "netanya"
+    var deal = LIVE[area]
+      ? "<p><b>The " + k + " project is open to you now.</b> Your group price is on this page: <a href=\"" + location.pathname.replace(/[?#].*$/, "") + "?member=1#price\">see the group price \u203a</a></p>"
+      : MYSTERY[area]
+      ? "<p><b>You're on the " + k + " list.</b> When the group forms, we bring you the group's price.</p>"
+      : area === "netanya"
       ? "<p><b>We're putting together a group to buy 9 apartments in Netanya — at the builder's cost, below the list price.</b> Our goal is to save roughly ₪390,000–₪488,000 on a regular apartment. Parking and storage are included.</p>"
       : "<p><b>We're gathering families for a group in " + (k ? "the " + k + " area" : "your area") + ".</b> When a builder agrees to sell his last finished apartments at his cost, you'll be among the first to know.</p>";
     return '<div class="tcg-welcome" role="status" tabindex="-1">' +
       '<p class="tcg-welcome-head"><span aria-hidden="true">🎉 </span>' + esc(head) + "</p>" +
       (firstName ? "<p>Good to have you, " + esc(firstName) + ". You're one of the first people in — and that's a good place to be. Here's what happens next:</p>" : "<p>You're one of the first people in — and that's a good place to be. Here's what happens next:</p>") +
       deal +
-      "<p><b>You don't pay anything now, and you don't commit to anything.</b> When the group opens, we'll show you the real apartments, the real prices and the fair-price check. If you choose one, your ₪50,000 deposit goes straight into our partner law firm's trust account — never to us. Buyers pay no broker fee and no legal fee; the builder pays.</p>" +
+      "<p><b>You don't pay anything now, and you don't commit to anything.</b> When the group opens, we'll show you the real apartments, the real prices and the fair-price check. If you choose one, your deposit goes straight into our partner law firm's trust account — never to us. Buyers pay no broker fee and no legal fee; the builder pays.</p>" +
       "<p><b>What you need to do now: nothing.</b> We'll message you the moment there's news — when the builder agrees, when the group opens, when the last apartments are left. One message at a time, only when it matters.</p>" +
       '<p>Questions? Tap the binoculars <span aria-hidden="true">🔭</span> at the bottom of the page and ask anything.</p>' +
       '<p class="tcg-welcome-sign">Welcome aboard,<br>Ram &amp; The Closing Group</p></div>';
@@ -185,6 +195,7 @@
   document.querySelectorAll("form").forEach(function (form) {
     var button = form.querySelector("button");
     if (!button) return;
+    if (form.hasAttribute("data-skip-join")) return;    // a page's own form (questions, sign-in link), not a Kehilla join
     if (MEMBER && form.hasAttribute("data-area")) return;
 
     // Hidden field that only bots fill in

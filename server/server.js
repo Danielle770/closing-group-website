@@ -53,8 +53,8 @@ const cfg = {
 const CONSENT_VERSION = '2026-11-09';
 const AREAS = { netanya: 'Netanya', center: 'the Center', jerusalem: 'Jerusalem', home: 'any area',
   // A Kehilla for every city on the map (Dec 2026)
-  hadera: 'Hadera', raanana: "Ra'anana", 'tel-aviv': 'Tel Aviv', 'rishon-lezion': 'Rishon LeZion', lod: 'Lod',
-  'petah-tikva': 'Petah Tikva', 'ramat-gan': 'Ramat Gan', modiin: "Modi'in", 'beit-shemesh': 'Beit Shemesh', 'beer-sheva': "Be'er Sheva" };
+  hadera: 'Hadera', raanana: "Ra'anana", 'tel-aviv': 'North Tel Aviv', 'rishon-lezion': 'Rishon LeZion', lod: 'Lod',
+  'petah-tikva': 'Petah Tikva', 'ramat-gan': 'Ramat Gan', modiin: "Modi'in", 'beit-shemesh': 'Beit Shemesh', 'beer-sheva': "Be'er Sheva", ashdod: 'Ashdod' };
 
 // ---------- database ----------
 fs.mkdirSync(path.dirname(cfg.dbPath), { recursive: true });
@@ -195,7 +195,7 @@ async function sendWelcomeEmail(m) {
   const paras = [
     `You're one of the first people in — and that's a good place to be. Here's what happens next:`,
     deal,
-    "You don't pay anything now, and you don't commit to anything. When the group opens, we'll show you the real apartments, the real prices and the fair-price check. If you choose one, your ₪50,000 deposit goes straight into our partner law firm's trust account — never to us. Buyers pay no broker fee and no legal fee; the builder pays.",
+    "You don't pay anything now, and you don't commit to anything. When the group opens, we'll show you the real apartments, the real prices and the fair-price check. If you choose one, your deposit goes straight into our partner law firm's trust account — never to us. Buyers pay no broker fee and no legal fee; the builder pays.",
     "What you need to do now: nothing. We'll message you the moment there's news — when the builder agrees, when the group opens, when the last apartments are left. One message at a time, only when it matters.",
     'Questions? Just reply to this email, or tap the binoculars on the website and ask anything.',
   ];

@@ -10,7 +10,10 @@ Static website for **closinggroupisrael.com**. Plain HTML, CSS and JavaScript, n
 | `/netanya/` | `netanya/index.html` |
 | `/center/` | `center/index.html` |
 | `/jerusalem/` | `jerusalem/index.html` |
-| `/rishon-lezion/pueblo/` | `rishon-lezion/pueblo/index.html` (Pueblo Phase B project page; French at `/fr/rishon-lezion/pueblo/`) |
+| `/rishon-lezion/` | `rishon-lezion/index.html` (live project page, Heil HaRaglim Street; French at `/fr/rishon-lezion/`) |
+| `/raanana/` | `raanana/index.html` (live project page, Bialik Street: 3 apartments, one silent film each) |
+| `/tel-aviv/`, `/hadera/`, `/lod/` | Mystery Project cards: city + specs only, no builder, address, pictures, plans or price number |
+| `/ashdod/`, `/beer-sheva/`, `/modiin/` | Waiting lists: projects coming in the next few weeks |
 | `/how-it-works/` | `how-it-works/index.html` |
 | `/accessibility/`, `/privacy/`, `/terms/` | legal pages |
 | `/verified/`, `/unsubscribed/` | confirmation pages |
@@ -105,3 +108,11 @@ Data goes through our own domain at `/cgx/` (not blocked by privacy blockers, an
 
 - Replace every `[#]`, `[X]`, `[date]`, `[12]`, `[500]` placeholder with real numbers, or hide those blocks.
 - Add the partner law firm and bank names once signed, and have a lawyer review Privacy and Terms.
+
+## City Kehillot, centres and project pages (Dec 2026)
+
+- **Map (front page):** cities are grouped by centre (Sharon, Tel Aviv area, Jerusalem, South). Hover (desktop) or tap (phone) a centre to open every Kehilla (community) in it. Dot shapes: live project = glowing dot, Mystery Project = gold diamond, coming soon = hollow dot. The list lives in the `tcg-kehillot` JSON in `index.html`; `assets/map.js` draws the card.
+- **Project pages** (`/rishon-lezion/`, `/raanana/`) share `assets/project.css` and `assets/project.js`. The page says which project it is in `<body data-project="…">`.
+- **Group prices are members-only and never in this public repository.** They come from `/etc/closinggroup/projects.json` on the server (format: `server/projects.example.json`). `group_price: 0` shows "Group price coming soon". Public list prices are written in the page.
+- **Rules on every city page:** street + city only (never a building number), no builder name or logo, no internal numbers (commission, deposit amount, discount %), every photo, video and illustration labelled, videos silent.
+- **Measurement:** `assets/analytics.js` also sends `section_time` (seconds spent on each section) when a visitor leaves, plus `map_centre_opened` and `map_kehilla_clicked` from the map.

@@ -1,11 +1,14 @@
-/* Pueblo Phase B page: the "Ask us about this project" form.
-   Email and phone are required. Sends to /api/inquiry, which emails the team (ADMIN_EMAIL). */
+/* Project pages (Rishon LeZion, Ra'anana): the "Ask us about this project" form and the members-only prices.
+   The page says which project it is: <body data-project="rishon-lezion" data-project-name="Rishon LeZion project">.
+   Email and phone are required. Questions go to /api/inquiry, which emails the team (ADMIN_EMAIL). */
 (function () {
   var FR = /^fr/i.test(document.documentElement.lang || "");
+  var PROJECT = document.body.getAttribute("data-project") || "";
+  var NAME = document.body.getAttribute("data-project-name") || PROJECT;
   var T = FR ? {
     needEmail: "Veuillez saisir une adresse e-mail valide.",
     needPhone: "Veuillez saisir votre numéro avec l’indicatif du pays, par exemple +33 6 12 34 56 78.",
-    sending: "Envoi…", ok: "Merci ! Nous avons bien reçu votre message. Un membre de notre équipe vous recontacte au moment qui vous convient.",
+    sending: "Envoi…", ok: "Merci ! Nous avons bien reçu votre message. Un membre de notre équipe vous recontacte au moment qui vous convient.",
     fail: "Impossible d’envoyer pour le moment. Écrivez-nous à closinggroupisrael@gmail.com."
   } : {
     needEmail: "Please enter a valid email address.",
@@ -25,7 +28,7 @@
     var body = {
       full_name: f.full_name.value.trim(),
       whatsapp: phone,
-      question: "[Pueblo Phase B, Rishon LeZion" + (FR ? ", French: Levy Levin" : "") + "] Email: " + email + " | " + (q || "No question written: please call back."),
+      question: "[" + NAME + (FR ? ", French: Levy Levin" : "") + "] Email: " + email + " | " + (q || "No question written: please call back."),
       page: location.pathname,
       website: f.website.value
     };
@@ -33,7 +36,7 @@
     fetch("/api/inquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return { ok: false }; }).then(function (j) { return { r: r, j: j }; }); })
       .then(function (x) {
-        if (x.r.ok && x.j.ok) { say(T.ok, "ok"); f.reset(); try { window.posthog && posthog.capture("project_inquiry_sent", { project: "pueblo-rishon" }); } catch (e) {} }
+        if (x.r.ok && x.j.ok) { say(T.ok, "ok"); f.reset(); try { window.posthog && posthog.capture("project_inquiry_sent", { project: PROJECT }); } catch (e) {} }
         else say((x.j && x.j.error) || T.fail, "err");
       })
       .catch(function () { say(T.fail, "err"); })
@@ -41,22 +44,23 @@
   });
 })();
 
-/* Members-only prices. The numbers are never in the page: they come from /api/member/project/<id>,
-   which answers only to a signed-in member (session cookie set when they join, or by an emailed sign-in link). */
+/* Members-only prices. Group prices are never in the page or in this public code: they come from
+   /api/member/project/<id>, which answers only to a signed-in member (session cookie set when they join,
+   or by an emailed sign-in link). List prices that may be public are written in the page itself. */
 (function () {
   var FR = /^fr/i.test(document.documentElement.lang || "");
-  var PROJECT = "pueblo-rishon";
+  var PROJECT = document.body.getAttribute("data-project") || "";
   var out = document.getElementById("price-out"), inn = document.getElementById("price-in");
-  if (!out || !inn) return;
+  if (!PROJECT || !out || !inn) return;
   var T = FR ? {
     hi: function (n) { return (n ? "Bonjour " + n + ", v" : "V") + "oici les prix réservés aux membres."; },
-    soon: "Les prix de ce projet arrivent très bientôt. Nous vous préviendrons.",
+    soon: "Le prix de groupe arrive très bientôt. Nous vous préviendrons.",
     bad: "Veuillez saisir une adresse e-mail valide.", sending: "Envoi…",
     sent: "Si cette adresse est inscrite, un lien de connexion vient de partir. Ouvrez-le sur cet appareil.",
     fail: "Impossible d’envoyer pour le moment. Veuillez réessayer."
   } : {
-    hi: function (n) { return (n ? "Hi " + n + ", here are" : "Here are") + " the members-only prices."; },
-    soon: "Prices for this project are coming very soon. We'll let you know.",
+    hi: function (n) { return (n ? "Hi " + n + ", here is" : "Here is") + " the members-only group price."; },
+    soon: "The group price is coming soon. We'll let you know.",
     bad: "Please enter a valid email address.", sending: "Sending…",
     sent: "If this email is registered, a sign-in link is on its way. Open it on this device.",
     fail: "We couldn't send this right now. Please try again."
@@ -64,7 +68,7 @@
   function money(n, cur) {
     if (!n) return "";
     var s = Number(n).toLocaleString(FR ? "fr-FR" : "en-US");
-    return cur === "ILS" ? (FR ? s + " ₪" : "₪" + s) : s + " " + (cur || "");
+    return cur === "ILS" ? (FR ? s + " ₪" : "₪" + s) : s + " " + (cur || "");
   }
   fetch("/api/member/project/" + PROJECT, { credentials: "same-origin", cache: "no-store" })
     .then(function (r) { return r.json().catch(function () { return {}; }); })
@@ -73,10 +77,9 @@
       out.hidden = true; inn.hidden = false;
       var p = j.project || {};
       document.getElementById("price-hi").textContent = T.hi(j.name);
-      var list = money(p.list_price_from, p.currency), grp = money(p.group_price, p.currency);
-      if (!list && !grp) { inn.querySelector(".prices").hidden = true; document.getElementById("p-note").textContent = T.soon; return; }
-      document.getElementById("p-list").textContent = list || "—";
-      document.getElementById("p-group").textContent = grp || "—";
+      var grp = money(p.group_price, p.currency);
+      if (!grp) { inn.querySelector(".prices").hidden = true; document.getElementById("p-note").textContent = T.soon; return; }
+      document.getElementById("p-group").textContent = grp;
       document.getElementById("p-note").textContent = (FR ? p.note_fr : p.note_en) || "";
       try { window.posthog && posthog.capture("member_prices_viewed", { project: PROJECT }); } catch (e) {}
     })
