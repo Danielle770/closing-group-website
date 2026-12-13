@@ -37,6 +37,13 @@ if [ ! -f "$ENV_FILE" ]; then
   echo "==> Created $ENV_FILE  (fill in SMTP_* and TWILIO_* there)"
   echo "    Member list password (username: admin): $ADMIN_PW"
 fi
+# Members-only project data (prices): created once from the template, never overwritten. Put the real numbers there.
+PROJECTS_FILE="$CONF_DIR/projects.json"
+if [ ! -f "$PROJECTS_FILE" ]; then
+  cp "$SITE_DIR/server/projects.example.json" "$PROJECTS_FILE"
+  echo "==> Created $PROJECTS_FILE  (put the real members-only prices there)"
+fi
+chown root:closinggroup "$PROJECTS_FILE"; chmod 640 "$PROJECTS_FILE"
 # The chat agent reads the Q&A, the apartment facts and the pages from the website folder
 grep -q '^SITE_DIR=' "$ENV_FILE" || echo "SITE_DIR=$SITE_DIR" >> "$ENV_FILE"
 for k in ANTHROPIC_API_KEY AGENT_MODEL TWILIO_WHATSAPP_FROM COMPANY_WHATSAPP TWILIO_WHATSAPP_CONTENT_SID; do

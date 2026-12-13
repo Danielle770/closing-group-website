@@ -10,6 +10,7 @@ Static website for **closinggroupisrael.com**. Plain HTML, CSS and JavaScript, n
 | `/netanya/` | `netanya/index.html` |
 | `/center/` | `center/index.html` |
 | `/jerusalem/` | `jerusalem/index.html` |
+| `/rishon-lezion/pueblo/` | `rishon-lezion/pueblo/index.html` (Pueblo Phase B project page; French at `/fr/rishon-lezion/pueblo/`) |
 | `/how-it-works/` | `how-it-works/index.html` |
 | `/accessibility/`, `/privacy/`, `/terms/` | legal pages |
 | `/verified/`, `/unsubscribed/` | confirmation pages |
@@ -35,6 +36,16 @@ The French pages live under `fr/` with the same folder layout (`/fr/`, `/fr/neta
   - **Leads to the company WhatsApp:** set `TWILIO_WHATSAPP_FROM`, `COMPANY_WHATSAPP` and, for messages at any time, an approved template in `TWILIO_WHATSAPP_CONTENT_SID`.
   - **Downloads** (username `admin`): `/api/admin/leads.csv`, and `/api/admin/agent-gaps.csv`, the questions the agent couldn't answer. Add those answers to the Q&A and the agent knows them from then on.
   - Check: `curl https://closinggroupisrael.com/api/health` shows `"agent":true` and `"leadsToWhatsapp":true` when both are on.
+
+## Members only: sign-in and project prices
+
+Prices are shown only to members, and **they are never in the website code** (this repository is public).
+
+- **Joining signs that browser in.** `/api/join` sets a signed, HttpOnly cookie (`cg_sess`, one year).
+- **Another phone or computer:** the member types their email under "Already a member?" and gets a sign-in link by email (works once, for 24 hours).
+- **Prices live on the server only,** in `/etc/closinggroup/projects.json`. setup.sh creates it from `server/projects.example.json`, with zeros; fill in the real numbers on the server only, never in this repository. It is read on every request, so no restart is needed.
+- A project page asks `/api/member/project/<id>`; members get the numbers, everyone else gets the join and sign-in view.
+- **Who looked at which prices:** `/api/admin/member-views.csv` (username `admin`), to warm the lead.
 
 ## Deploy (Nginx)
 

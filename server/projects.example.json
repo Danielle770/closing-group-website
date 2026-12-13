@@ -1,0 +1,11 @@
+{
+  "_readme": "Members-only project data. Copy to /etc/closinggroup/projects.json ON THE SERVER and put the real numbers there. Never put real prices in this file: the repository is public.",
+  "pueblo-rishon": {
+    "name": "Pueblo Phase B, Rishon LeZion",
+    "currency": "ILS",
+    "list_price_from": 0,
+    "group_price": 0,
+    "note_en": "",
+    "note_fr": ""
+  }
+}
