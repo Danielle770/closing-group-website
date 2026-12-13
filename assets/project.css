@@ -205,3 +205,5 @@ footer .wrap { padding-block: 28px; display: grid; gap: 8px; }
 
 .fn { font-size: .7em; vertical-align: super; line-height: 0; margin-left: 1px; color: inherit; }
 .fn-note { font-size: 12px; line-height: 1.5; opacity: .75; margin: 12px 0 0; }
+.apt-list-price { color: var(--gold-text); font-weight: 700; white-space: nowrap; }
+.dark .apt-list-price, .hero .apt-list-price { color: var(--gold); }
