@@ -1,0 +1,19 @@
+{
+  "_readme": "Members-only project data. Copy to /etc/closinggroup/projects.json ON THE SERVER and put the real numbers there. Never put real group prices in this file: the repository is public. group_price 0 = the page says 'Group price coming soon'. \"kehilla\" = the Kehilla whose members may see this project (only them, never other Kehillot); defaults to the project id.",
+  "rishon-lezion": {
+    "kehilla": "rishon-lezion",
+    "name": "Rishon LeZion, Heil HaRaglim Street",
+    "currency": "ILS",
+    "group_price": 0,
+    "note_en": "",
+    "note_fr": ""
+  },
+  "raanana": {
+    "kehilla": "raanana",
+    "name": "Ra'anana, Bialik Street",
+    "currency": "ILS",
+    "group_price": 0,
+    "note_en": "",
+    "note_fr": ""
+  }
+}

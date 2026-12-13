@@ -26,6 +26,7 @@ restore() {
   cp -a "$BK/site.conf" "$SITE"
   cp -a "$BK/nginx.conf" /etc/nginx/nginx.conf
   if [ -f "$BK/snippet.conf" ]; then cp -a "$BK/snippet.conf" "$SNIP"; else rm -f "$SNIP"; fi
+  if [ -f "$BK/ratelimit.conf" ]; then cp -a "$BK/ratelimit.conf" /etc/nginx/conf.d/closinggroup-ratelimit.conf; else rm -f /etc/nginx/conf.d/closinggroup-ratelimit.conf; fi
   [ -f "$BK/options-ssl-nginx.conf" ] && cp -a "$BK/options-ssl-nginx.conf" /etc/letsencrypt/options-ssl-nginx.conf || true
   nginx -t && echo "   Restored. Nothing changed on the live site."
   exit 1
@@ -39,6 +40,11 @@ if ! grep -q 'snippets/closinggroup-security.conf' "$SITE"; then
   awk 'BEGIN{d=0} {print} (!d && $0 ~ /listen[^;]*443/){print "    include snippets/closinggroup-security.conf;"; d=1}' "$SITE" > "$BK/site.new" && cat "$BK/site.new" > "$SITE"
   grep -q 'snippets/closinggroup-security.conf' "$SITE" || { echo "Could not find the HTTPS (443) server block"; restore; }
 fi
+
+# 1b. Rate limits and AI-crawler map (http level), used by the /api/ blocks
+RL=/etc/nginx/conf.d/closinggroup-ratelimit.conf
+[ -f "$RL" ] && cp -a "$RL" "$BK/ratelimit.conf" || true
+cp "$HERE/nginx-ratelimit.conf" "$RL"
 
 # 2. TLS 1.2 and 1.3 only, wherever ssl_protocols is set
 for f in /etc/nginx/nginx.conf /etc/letsencrypt/options-ssl-nginx.conf; do

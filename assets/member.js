@@ -12,7 +12,12 @@
   var FR = /^fr/i.test(document.documentElement.lang || ""), P = FR ? "/fr" : "";
   var KEHILLOT = FR
     ? { netanya: { path: "/fr/netanya/", name: "de Netanya" }, center: { path: "/fr/center/", name: "de Tel-Aviv\u2013Jaffa" }, jerusalem: { path: "/fr/jerusalem/", name: "de J\u00e9rusalem" } }
-    : { netanya: { path: "/netanya/", name: "Netanya" }, center: { path: "/center/", name: "Tel Aviv–Jaffa" }, jerusalem: { path: "/jerusalem/", name: "Jerusalem" } };
+    : { netanya: { path: "/netanya/", name: "Netanya" }, center: { path: "/center/", name: "Tel Aviv–Jaffa" }, jerusalem: { path: "/jerusalem/", name: "Jerusalem" },
+        // A Kehilla (community) for every city on the map (Dec 2026). live: the page has its own films and member prices.
+        "rishon-lezion": { path: "/rishon-lezion/", name: "Rishon LeZion", live: true }, raanana: { path: "/raanana/", name: "Ra’anana", live: true },
+        hadera: { path: "/hadera/", name: "Hadera" }, "tel-aviv": { path: "/tel-aviv/", name: "North Tel Aviv" }, lod: { path: "/lod/", name: "Lod" },
+        modiin: { path: "/modiin/", name: "Modi’in" }, ashdod: { path: "/ashdod/", name: "Ashdod" }, "beer-sheva": { path: "/beer-sheva/", name: "Be’er Sheva" },
+        "petah-tikva": { path: "/petah-tikva/", name: "Petah Tikva" }, "ramat-gan": { path: "/ramat-gan/", name: "Ramat Gan" }, "beit-shemesh": { path: "/beit-shemesh/", name: "Beit Shemesh" } };
   var KEY = "cg_member", SEEN = "cg_wb_seen", JUMPED = "cg_wb_jumped";
 
   function get() { try { var m = JSON.parse(localStorage.getItem(KEY) || "null"); return m && typeof m === "object" ? m : null; } catch (e) { return null; } }
@@ -39,6 +44,9 @@
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function filmsHTML(area) {
     var k = KEHILLOT[area];
+    if (k && k.live) return '<div class="cg-films-box"><a class="cg-films" href="' + k.path + '#inside" data-where="member">' +
+      '<span class="cg-films-play" aria-hidden="true">▶</span>Watch the ' + esc(k.name) + ' apartments</a>' +
+      '<p class="cg-films-note">Real films and photos of the apartments, and your members-only group price.</p></div>';
     var note = (!area || area === "netanya" || !k)
       ? (FR ? "Les vrais films des appartements de Netanya — les pièces, la vue depuis le balcon, l’immeuble et la rue."
             : "Real films of the Netanya apartments — the rooms, the view from the balcony, the building and the street.")

@@ -280,3 +280,47 @@ header { background: rgba(18,18,19,0.9) !important; }
 }
 @media (prefers-reduced-motion: reduce) { .tcg-map-wrap, .tcg-card-pop { animation: none !important; } }
 
+/* City pins: projects open (gold, pulsing) and "projects published soon" (smaller, quieter, no pulse) */
+#tcg-map .tcg-soon .tcg-core { fill: #FFF1CF; opacity: .75; }
+#tcg-map .tcg-soon .tcg-label { font-size: 7px; font-weight: 500; fill: #E9D9B0; opacity: .85; }
+#tcg-map .tcg-soon:hover .tcg-label, #tcg-map .tcg-soon.is-active .tcg-label { opacity: 1; fill: #fff; }
+
+/* Map: centres (Dec 2026). Each area opens every Kehilla (community) in it. Live project = glowing dot,
+   Mystery Project = gold diamond, coming soon / now forming = small hollow dot. */
+#tcg-map .tcg-anchor { fill: none; stroke: none; }
+#tcg-map .cg-dot { vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; transition: transform .3s; }
+#tcg-map .cg-dot-live { fill: #FFF8EA; stroke: #3A2408; stroke-width: 1.5; }
+#tcg-map .cg-dot-mystery { fill: #D4AF37; stroke: #120B03; stroke-width: 1.2; }
+#tcg-map .cg-dot-forming { fill: #FFF1CF; stroke: #120B03; stroke-width: 1; opacity: .8; }
+#tcg-map .cg-dot-soon { fill: #120B03; stroke: #FFF1CF; stroke-width: 1.3; }
+#tcg-map .tcg-centre:hover .cg-dot, #tcg-map .tcg-centre.is-active .cg-dot, #tcg-map .tcg-centre:focus-visible .cg-dot { transform: scale(1.5); }
+#tcg-map .tcg-centre .tcg-hit { cursor: pointer; }
+#tcg-map .tcg-centre:focus-visible .tcg-hit { stroke: #F0A47A; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.tcg-card-pop.is-centre { width: 270px; }
+.tcg-pop-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; }
+.tcg-pop-list a { display: grid; grid-template-columns: 14px 1fr; column-gap: 8px; align-items: center; padding: 7px 8px; margin: 0 -8px; border-radius: 10px; color: #F5F5F7; text-decoration: none; min-height: 44px; }
+.tcg-pop-list a:hover, .tcg-pop-list a:focus-visible { background: rgba(255,255,255,.09); outline: none; }
+.tcg-pop-k { grid-row: span 2; width: 9px; height: 9px; border-radius: 50%; justify-self: center; }
+.tcg-pop-n { font-size: 15px; font-weight: 600; line-height: 1.2; }
+.tcg-pop-n::after { content: " ›"; color: #F0A47A; }
+.tcg-pop-s { font-size: 12px; color: #C7C7CC; line-height: 1.2; }
+.is-live .tcg-pop-k { background: #2EB872; box-shadow: 0 0 0 3px rgba(46,184,114,.25); }
+.is-live .tcg-pop-s { color: #9BE3B9; }
+.is-mystery .tcg-pop-k { background: #D4AF37; border-radius: 1px; transform: rotate(45deg); width: 8px; height: 8px; }
+.is-mystery .tcg-pop-s { color: #E6C451; }
+.is-soon .tcg-pop-k, .is-forming .tcg-pop-k { border: 1.5px solid #FFF1CF; }
+.cg-map-key { position: absolute; left: 0; right: 0; bottom: -34px; margin: 0; padding: 0; list-style: none; display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: #6E5A2E; letter-spacing: .02em; pointer-events: none; }
+.cg-map-key li { display: inline-flex; align-items: center; gap: 5px; }
+.cg-map-key i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; }
+.cg-map-key .k-live { background: #FFF8EA; border: 1.5px solid #3A2408; }
+.cg-map-key .k-mystery { background: #D4AF37; border-radius: 1px; transform: rotate(45deg); }
+.cg-map-key .k-soon { border: 1.5px solid #6E5A2E; }
+
+/* Choose your Kehilla: project photos shown, Mystery Project cards have no picture at all */
+.tcg-card-img.cg-show { visibility: visible !important; }
+.cg-card-label { position: absolute; right: 16px; bottom: 14px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.8); background: rgba(0,0,0,.45); padding: 4px 8px; border-radius: 999px; }
+.tcg-card.cg-card-mystery { background: radial-gradient(120% 90% at 70% 10%, #2a2110 0%, #0A0A0A 65%) !important; border: 1px solid rgba(212,175,55,.45); }
+.cg-card-badge { align-self: flex-start; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #0A0A0A; background: #D4AF37; border-radius: 999px; padding: 7px 12px; }
+.cg-soon-line { max-width: 1100px; margin: 28px auto 0; text-align: center; font-size: 17px; color: #6E6E73; }
+.cg-soon-line a { color: #A8522F; font-weight: 600; }
+.tcg-card-img.cg-show ~ .tcg-card-shade { background: linear-gradient(180deg, rgba(0,0,0,.82) 0%, rgba(0,0,0,.4) 50%, rgba(0,0,0,.82) 100%); }

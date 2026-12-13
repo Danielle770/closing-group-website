@@ -8,6 +8,11 @@
  *   GET  /api/unsubscribe        stop alerts (link in every email)
  *   GET  /api/admin/members.csv  member list for the team (password protected)
  *   GET  /api/health             health check
+ *   GET  /api/member/me          is this browser signed in as a member? (session cookie)
+ *   POST /api/member/login       email a sign-in link to an existing member (for a new phone or computer)
+ *   GET  /api/member/login       sign-in link target: sets the session cookie
+ *   POST /api/member/logout      sign out on this browser
+ *   GET  /api/member/project/:id members only: a project's prices, from PROJECTS_FILE (never in the public website code)
  *   POST /api/agent              apartment chat: one answer from the AI agent (needs ANTHROPIC_API_KEY)
  *   POST /api/lead               apartment chat: the warm lead card for the liaison (saved, emailed, sent to WhatsApp)
  *   GET  /api/admin/leads.csv, /api/admin/agent-gaps.csv  (password protected)
@@ -41,9 +46,15 @@ const cfg = {
   waFrom: env.TWILIO_WHATSAPP_FROM || '',          // our WhatsApp sender on Twilio, e.g. +14155238886
   waTo: env.COMPANY_WHATSAPP || '',                // the company WhatsApp that receives every lead, e.g. +972542222504
   waContentSid: env.TWILIO_WHATSAPP_CONTENT_SID || '', // approved WhatsApp template (needed outside the 24-hour window)
+  // Members-only project data (prices). Lives on the server only, never in the public repository.
+  projectsFile: env.PROJECTS_FILE || '/etc/closinggroup/projects.json',
+  sessionSecret: env.SESSION_SECRET || '',
 };
 const CONSENT_VERSION = '2026-11-09';
-const AREAS = { netanya: 'Netanya', center: 'the Center', jerusalem: 'Jerusalem', home: 'any area' };
+const AREAS = { netanya: 'Netanya', center: 'the Center', jerusalem: 'Jerusalem', home: 'any area',
+  // A Kehilla for every city on the map (Dec 2026)
+  hadera: 'Hadera', raanana: "Ra'anana", 'tel-aviv': 'North Tel Aviv', 'rishon-lezion': 'Rishon LeZion', lod: 'Lod',
+  'petah-tikva': 'Petah Tikva', 'ramat-gan': 'Ramat Gan', modiin: "Modi'in", 'beit-shemesh': 'Beit Shemesh', 'beer-sheva': "Be'er Sheva", ashdod: 'Ashdod' };
 
 // ---------- database ----------
 fs.mkdirSync(path.dirname(cfg.dbPath), { recursive: true });
@@ -62,7 +73,7 @@ db.exec(`CREATE TABLE IF NOT EXISTS members (
   email_token TEXT, unsubscribe_token TEXT NOT NULL
 )`);
 
-for (const col of ['ref', 'referred_by']) {
+for (const col of ['ref', 'referred_by', 'apartment_interest']) {
   if (!db.prepare("SELECT 1 FROM pragma_table_info('members') WHERE name=?").get(col)) db.exec(`ALTER TABLE members ADD COLUMN ${col} TEXT`);
 }
 db.exec(`CREATE TABLE IF NOT EXISTS inquiries (
@@ -91,6 +102,13 @@ db.exec(`CREATE TABLE IF NOT EXISTS leads (
 )`);
 db.exec(`CREATE TABLE IF NOT EXISTS agent_gaps (
   id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL, apt TEXT, lang TEXT, question TEXT NOT NULL
+)`);
+// Member sign-in links (for a new device) and what each member looks at (to warm the lead).
+db.exec(`CREATE TABLE IF NOT EXISTS member_logins (
+  token TEXT PRIMARY KEY, member_id INTEGER NOT NULL, created_at TEXT NOT NULL, used_at TEXT, next TEXT
+)`);
+db.exec(`CREATE TABLE IF NOT EXISTS member_views (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, member_id INTEGER NOT NULL, project TEXT NOT NULL, created_at TEXT NOT NULL
 )`);
 db.exec(`CREATE TABLE IF NOT EXISTS qa_opens (question TEXT PRIMARY KEY, opens INTEGER NOT NULL DEFAULT 0, updated_at TEXT)`);
 
@@ -168,7 +186,7 @@ async function sendVerifyEmail(m) {
 
 // Welcome: the same words the member sees on screen. Goes out once email sending works.
 async function sendWelcomeEmail(m) {
-  const k = { netanya: 'Netanya', center: 'Center', jerusalem: 'Jerusalem' }[m.area];
+  const k = m.area && m.area !== 'home' ? (m.area === 'center' ? 'Center' : AREAS[m.area]) : undefined;
   const unsub = m.consent_alerts ? `${cfg.siteUrl}/api/unsubscribe?token=${m.unsubscribe_token}` : null;
   const first = m.full_name ? m.full_name.split(' ')[0] : '';
   const deal = m.area === 'netanya'
@@ -177,7 +195,7 @@ async function sendWelcomeEmail(m) {
   const paras = [
     `You're one of the first people in — and that's a good place to be. Here's what happens next:`,
     deal,
-    "You don't pay anything now, and you don't commit to anything. When the group opens, we'll show you the real apartments, the real prices and the fair-price check. If you choose one, your ₪50,000 deposit goes straight into our partner law firm's trust account — never to us. Buyers pay no broker fee and no legal fee; the builder pays.",
+    "You don't pay anything now, and you don't commit to anything. When the group opens, we'll show you the real apartments, the real prices and the fair-price check. If you choose one, your deposit goes straight into our partner law firm's trust account — never to us. Buyers pay no broker fee and no legal fee; the builder pays.",
     "What you need to do now: nothing. We'll message you the moment there's news — when the builder agrees, when the group opens, when the last apartments are left. One message at a time, only when it matters.",
     'Questions? Just reply to this email, or tap the binoculars on the website and ask anything.',
   ];
@@ -195,7 +213,7 @@ async function notifyAdmin(m, isNew) {
   const lines = [
     `${isNew ? 'New member' : 'Member updated'}: ${m.full_name || '-'}`,
     `Email: ${m.email}`, `WhatsApp: ${m.whatsapp || '-'}`, `Area: ${AREAS[m.area] || m.area}`,
-    `From: ${m.country_city || '-'}`, `Community: ${m.community || '-'}`, `Who sent them: ${m.referred_by || '-'}`, `Referral link: ${m.ref || '-'}`, `Alerts consent: ${m.consent_alerts ? 'yes' : 'no'}`,
+    `From: ${m.country_city || '-'}`, `Community: ${m.community || '-'}`, `Who sent them: ${m.referred_by || '-'}`, `Apartment interest: ${m.apartment_interest || '-'}`, `Referral link: ${m.ref || '-'}`, `Alerts consent: ${m.consent_alerts ? 'yes' : 'no'}`,
   ];
   await sendMail(cfg.adminEmail, `${isNew ? 'New kehilla member' : 'Kehilla member updated'}: ${m.full_name || m.email}`, lines.join('\n'),
     emailLayout(`<pre style="font-family:inherit;font-size:15px;line-height:1.6;white-space:pre-wrap">${esc(lines.join('\n'))}</pre>`));
@@ -236,7 +254,50 @@ app.disable('x-powered-by');
 app.set('trust proxy', 'loopback');
 app.use(express.json({ limit: '10kb' }));
 
+// Lead details kept as separate fields (added Dec 2026). Older databases get the columns on start.
+for (const c of ['first_name', 'last_name', 'location_guess']) {
+  try { db.exec(`ALTER TABLE members ADD COLUMN ${c} TEXT`); } catch (e) { /* already there */ }
+}
 const findByEmail = db.prepare('SELECT * FROM members WHERE email = ?');
+
+// ---------- member sessions ----------
+// Joining sets a signed, HttpOnly cookie on that browser. On another device the member asks for a sign-in link
+// by email. The secret comes from SESSION_SECRET, or is created once next to the database and kept.
+const sessionKey = (() => {
+  if (cfg.sessionSecret) return cfg.sessionSecret;
+  const f = path.join(path.dirname(cfg.dbPath), 'session.key');
+  try { return fs.readFileSync(f, 'utf8').trim(); } catch {}
+  const k = crypto.randomBytes(32).toString('hex');
+  fs.writeFileSync(f, k, { mode: 0o600 });
+  return k;
+})();
+const SESSION_COOKIE = 'cg_sess';
+const SESSION_DAYS = 365;
+const sign = (v) => crypto.createHmac('sha256', sessionKey).update(v).digest('base64url');
+function setSession(res, m) {
+  const v = `${m.id}.${Date.now()}`;
+  res.cookie(SESSION_COOKIE, `${v}.${sign(v)}`, {
+    httpOnly: true, sameSite: 'lax', secure: cfg.siteUrl.startsWith('https://'), path: '/', maxAge: SESSION_DAYS * 864e5,
+  });
+}
+function sessionMember(req) {
+  const raw = (req.get('cookie') || '').split(/;\s*/).find((c) => c.startsWith(SESSION_COOKIE + '='));
+  if (!raw) return null;
+  const parts = decodeURIComponent(raw.slice(SESSION_COOKIE.length + 1)).split('.');
+  if (parts.length !== 3) return null;
+  const v = `${parts[0]}.${parts[1]}`, mac = sign(v);
+  if (mac.length !== parts[2].length || !crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(parts[2]))) return null;
+  if (Date.now() - Number(parts[1]) > SESSION_DAYS * 864e5) return null;
+  return db.prepare('SELECT * FROM members WHERE id = ?').get(Number(parts[0])) || null;
+}
+function loadProjects() {
+  try { return JSON.parse(fs.readFileSync(cfg.projectsFile, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') console.error('projects file error:', e.message); return {}; }
+}
+const safeNext = (n) => (typeof n === 'string' && /^\/(?!\/)[\w\-./#?=&%]*$/.test(n) ? n.slice(0, 200) : '/');
+
+// ---------- community lockdown: per-Kehilla data, hop limit, anti-scraping, personal agents (server/guard.js) ----------
+const guard = require('./guard')({ db, cfg, sendMail, sendLeadWhatsapp: (t) => sendLeadWhatsapp(t), emailLayout, esc, now, clean, AREAS, loadProjects, sessionMember, sessionKey });
+app.use('/api', guard.headers);
 
 app.get('/api/health', async (req, res) => {
   let emailStatus = mailProvider === 'off' ? 'off' : `configured (${mailProvider})`;
@@ -254,16 +315,41 @@ app.post('/api/join', async (req, res) => {
   const email = clean(b.email, 254).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return res.status(400).json({ ok: false, error: 'Please enter a valid email address.' });
   if (b.consent_terms !== true) return res.status(400).json({ ok: false, error: 'Please agree to the Terms of use and Privacy policy.' });
-  const whatsapp = b.whatsapp ? normalisePhone(b.whatsapp) : null;
-  if (b.whatsapp && !whatsapp) return res.status(400).json({ ok: false, error: 'Please enter your WhatsApp number with the country code, for example +1 212 555 0100.' });
+  // A WhatsApp number is required: behind every member (and every agent) there is a real person we can call.
+  const whatsapp = normalisePhone(b.whatsapp || '');
+  if (!whatsapp) return res.status(400).json({ ok: false, error: 'Please enter your WhatsApp number with the country code, for example +1 212 555 0100.' });
 
   const area = Object.prototype.hasOwnProperty.call(AREAS, b.area) ? b.area : 'home';
   const t = now();
   const alerts = b.consent_alerts === true ? 1 : 0;
   const existing = findByEmail.get(email);
+  const botProblem = guard.checkJoin(req, !existing);
+  if (botProblem) return res.status(400).json({ ok: false, error: botProblem });
+
+  // Already a member. Only his own signed-in browser (or agent) may change anything; anyone else gets a
+  // sign-in link sent to his email. Knowing someone's email never opens his account or moves his Kehilla.
+  if (existing) {
+    const s = sessionMember(req);
+    if (!s || s.id !== existing.id) {
+      if (!limited('joinlink:' + email, 2, 60 * 60e3)) {
+        const tk = token();
+        db.prepare('INSERT INTO member_logins (token, member_id, created_at, next) VALUES (?,?,?,?)').run(tk, existing.id, now(), safeNext(clean(b.page, 100)));
+        const link = `${cfg.siteUrl}/api/member/login?token=${tk}`;
+        sendMail(existing.email, 'Your sign-in link · The Closing Group', `You're already a member. Tap to sign in on this device (works for 24 hours):\n${link}\n\nThe Closing Group`,
+          emailLayout(`<p style="font-size:17px;line-height:1.5;margin:0 0 24px">You're already a member. Tap the button to sign in on this device. The link works for 24 hours.</p>
+<p><a href="${link}" style="display:inline-block;background:#D4AF37;color:#0A0A0A;text-decoration:none;padding:14px 26px;border-radius:999px;font-weight:700">Sign me in</a></p>`))
+          .catch((e) => console.error('login mail error:', e.message));
+      }
+      return res.json({ ok: true, isNew: false, signin: 'email', whatsapp: 'skipped' });
+    }
+    if (area !== 'home' && area !== existing.area) {
+      const r = guard.moveTo(existing, area, 'self', req);
+      if (!r.ok) return res.status(r.status).json(r.body);
+    }
+  }
   try {
     if (existing) {
-      db.prepare(`UPDATE members SET updated_at=?, area=?, page=?, full_name=COALESCE(NULLIF(?, ''), full_name), whatsapp=COALESCE(?, whatsapp),
+      db.prepare(`UPDATE members SET updated_at=?, area=COALESCE(area, ?), page=?, full_name=COALESCE(NULLIF(?, ''), full_name), whatsapp=COALESCE(?, whatsapp),
         country_city=COALESCE(NULLIF(?, ''), country_city), community=COALESCE(NULLIF(?, ''), community),
         consent_terms_at=?, consent_alerts=?, consent_alerts_at=CASE WHEN ?=1 THEN ? ELSE consent_alerts_at END, consent_ip=?, consent_version=?,
         email_token=CASE WHEN email_verified_at IS NULL THEN ? ELSE email_token END,
@@ -282,8 +368,15 @@ app.post('/api/join', async (req, res) => {
     console.error('db error', e);
     return res.status(500).json({ ok: false, error: 'Something went wrong. Please try again.' });
   }
+  try {
+    db.prepare(`UPDATE members SET first_name=COALESCE(NULLIF(?, ''), first_name), last_name=COALESCE(NULLIF(?, ''), last_name),
+      location_guess=COALESCE(NULLIF(?, ''), location_guess), apartment_interest=COALESCE(NULLIF(?, ''), apartment_interest) WHERE email=?`)
+      .run(clean(b.first_name, 60), clean(b.last_name, 60), clean(b.location_guess, 120), clean(b.apartment_interest, 400), email);
+  } catch (e) { console.error('db error (lead details)', e); }
 
-  const m = findByEmail.get(email);
+  let m = findByEmail.get(email);
+  if (!existing && area !== 'home') { guard.moveTo({ ...m, area: null }, area, 'self', req); m = findByEmail.get(email); } // first Kehilla = step 1
+  setSession(res, m); // this browser is now signed in as a member
   // No verification email: joining = enrolled at once. The welcome email goes in the background,
   // so joining never waits on (or depends on) the mail server.
   if (!existing) sendWelcomeEmail(m).catch((e) => console.error('welcome mail error:', e.message));
@@ -344,7 +437,7 @@ app.get('/api/admin/members.csv', (req, res) => {
   const ok = cfg.adminPassword && user === 'admin' && pass && pass.length === cfg.adminPassword.length &&
     crypto.timingSafeEqual(Buffer.from(pass), Buffer.from(cfg.adminPassword));
   if (!ok) { res.set('WWW-Authenticate', 'Basic realm="The Closing Group members"'); return res.status(401).send('Login required'); }
-  const cols = ['created_at', 'area', 'full_name', 'email', 'whatsapp', 'country_city', 'community', 'referred_by', 'ref', 'consent_alerts', 'email_verified_at', 'whatsapp_verified_at'];
+  const cols = ['created_at', 'area', 'first_name', 'last_name', 'full_name', 'email', 'whatsapp', 'country_city', 'location_guess', 'community', 'apartment_interest', 'referred_by', 'ref', 'consent_alerts', 'email_verified_at', 'whatsapp_verified_at'];
   const q = (v) => { const s = v == null ? '' : String(v); return /^[=+\-@]/.test(s) && !/^\+\d+$/.test(s) ? `"'${s.replace(/"/g, '""')}"` : `"${s.replace(/"/g, '""')}"`; };
   const rows = db.prepare(`SELECT ${cols.join(',')} FROM members ORDER BY created_at DESC`).all();
   res.set('Content-Type', 'text/csv; charset=utf-8');
@@ -538,6 +631,57 @@ app.get('/api/admin/agent-gaps.csv', (req, res) => {
   const cols = ['created_at', 'apt', 'lang', 'question'];
   sendCsv(res, 'agent-gaps.csv', cols, db.prepare(`SELECT ${cols.join(',')} FROM agent_gaps ORDER BY created_at DESC`).all());
 });
+
+// ---------- members: session, sign-in link, members-only project data ----------
+app.post('/api/member/login', async (req, res) => {
+  const b = req.body || {};
+  const email = clean(b.email, 254).toLowerCase();
+  if (limited('login:' + req.ip, 6, 10 * 60e3) || limited('login:' + email, 3, 10 * 60e3)) return res.status(429).json({ ok: false, error: 'Too many attempts. Please try again in a few minutes.' });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return res.status(400).json({ ok: false, error: 'Please enter a valid email address.' });
+  const m = findByEmail.get(email);
+  // Same answer whether or not the email is a member, so nobody can test who is.
+  if (m) {
+    const t = token();
+    db.prepare('INSERT INTO member_logins (token, member_id, created_at, next) VALUES (?,?,?,?)').run(t, m.id, now(), safeNext(b.next));
+    const link = `${cfg.siteUrl}/api/member/login?token=${t}`;
+    const fr = b.lang === 'fr';
+    const subject = fr ? 'Votre lien de connexion · The Closing Group' : 'Your sign-in link · The Closing Group';
+    const line = fr ? 'Touchez le bouton pour vous connecter sur cet appareil. Le lien est valable 24 heures.' : 'Tap the button to sign in on this device. The link works for 24 hours.';
+    const btn = fr ? 'Me connecter' : 'Sign me in';
+    sendMail(m.email, subject, `${line}\n${link}\n\nThe Closing Group`,
+      emailLayout(`<p style="font-size:17px;line-height:1.5;margin:0 0 24px">${esc(line)}</p>
+<p style="margin:0 0 24px"><a href="${link}" style="display:inline-block;background:#D4AF37;color:#0A0A0A;text-decoration:none;padding:14px 26px;border-radius:999px;font-weight:700">${esc(btn)}</a></p>
+<p style="font-size:14px;color:#6E6E73;line-height:1.5">${fr ? 'Vous n’avez rien demandé ? Ignorez cet e-mail.' : "Didn't ask for this? You can ignore this email."}</p>`))
+      .catch((e) => console.error('login mail error:', e.message));
+  }
+  res.json({ ok: true });
+});
+
+app.get('/api/member/login', (req, res) => {
+  const t = clean(req.query.token, 64);
+  const row = t && db.prepare('SELECT * FROM member_logins WHERE token = ?').get(t);
+  if (!row || row.used_at || Date.now() - Date.parse(row.created_at) > 24 * 3600e3) return res.redirect(302, '/?signin=expired');
+  const m = db.prepare('SELECT * FROM members WHERE id = ?').get(row.member_id);
+  if (!m) return res.redirect(302, '/?signin=expired');
+  db.prepare('UPDATE member_logins SET used_at=? WHERE token=?').run(now(), t);
+  if (!m.email_verified_at) db.prepare('UPDATE members SET email_verified_at=?, updated_at=? WHERE id=?').run(now(), now(), m.id); // they opened our email
+  setSession(res, m);
+  res.redirect(302, safeNext(row.next));
+});
+
+app.post('/api/member/logout', (req, res) => {
+  res.clearCookie(SESSION_COOKIE, { path: '/' });
+  res.json({ ok: true });
+});
+
+app.get('/api/admin/member-views.csv', (req, res) => {
+  if (!isAdmin(req)) { res.set('WWW-Authenticate', 'Basic realm="The Closing Group"'); return res.status(401).send('Login required'); }
+  const cols = ['created_at', 'project', 'full_name', 'email', 'whatsapp', 'area'];
+  sendCsv(res, 'member-views.csv', cols, db.prepare(`SELECT v.created_at, v.project, m.full_name, m.email, m.whatsapp, m.area
+    FROM member_views v JOIN members m ON m.id = v.member_id ORDER BY v.created_at DESC`).all());
+});
+
+guard.routes(app, { isAdmin, sendCsv, findByEmail });
 
 app.use('/api', (req, res) => res.status(404).json({ ok: false, error: 'Not found' }));
 

@@ -1,4 +1,5 @@
-// The Closing Group — small floating map of Israel. Hover (or tap) a city to see its Kehilla; nothing locks or zooms.
+// The Closing Group — small floating map of Israel. Hover (or tap) a city to see its Kehilla, or a centre to see
+// every Kehilla (community) in it; nothing locks or zooms.
 (function () {
   var svg = document.getElementById("tcg-map");
   if (!svg) return;
@@ -63,16 +64,42 @@
     each(".tcg-pin", function (p) { p.classList.toggle("is-active", p === pin); });
     if (active !== id) {
       active = id;
+      if (d.list) { showCentre(d); place(pin); wrap.classList.add("is-open"); return; }
+      if (pop._plain && pop.classList.contains("is-centre")) pop.querySelector(".tcg-pop-body").innerHTML = pop._plain;
+      pop.classList.remove("is-centre");
       pop.querySelector(".tcg-pop-title").textContent = d.name.replace(/^The /, "");
       pop.querySelector(".tcg-pop-cities").textContent = d.cities;
       pop.querySelector(".tcg-pop-status").textContent = d.status;
       var go = pop.querySelector(".tcg-pop-go"); go.href = d.href;
+      var FRL = /^fr/i.test(document.documentElement.lang || "");
+      go.textContent = d.live === false ? (FRL ? "Rejoindre la Kehilla (communauté) ›" : "Join the Kehilla (community) ›") : (FRL ? "Voir ses appartements ›" : "Watch its apartments ›");
+      pop.classList.toggle("is-soon", d.live === false);
       pop.hidden = false;
       pop.classList.remove("is-in"); void pop.offsetWidth; pop.classList.add("is-in");
     }
     place(pin);
     wrap.classList.add("is-open");
   }
+  // A centre (Sharon, Tel Aviv & the Centre, Jerusalem area, South) opens every Kehilla in it, one row each.
+  var KIND = { live: "Live project", mystery: "Mystery Project", forming: "Kehilla now forming", soon: "Projects in the coming weeks" };
+  function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+  function showCentre(d) {
+    var body = pop.querySelector(".tcg-pop-body");
+    if (!pop._plain) pop._plain = body.innerHTML;
+    body.innerHTML = '<p class="tcg-pop-title">' + esc(d.name) + '</p><ul class="tcg-pop-list">' +
+      d.list.map(function (c) {
+        return '<li><a href="' + c.href + '" data-kehilla="' + c.id + '" class="is-' + c.kind + '"><span class="tcg-pop-k" aria-hidden="true"></span>' +
+          '<span class="tcg-pop-n">' + esc(c.name) + '</span><span class="tcg-pop-s">' + esc(KIND[c.kind] || "") + '</span></a></li>';
+      }).join("") + "</ul>";
+    pop.classList.add("is-centre");
+    pop.hidden = false;
+    pop.classList.remove("is-in"); void pop.offsetWidth; pop.classList.add("is-in");
+    try { window.posthog && posthog.capture("map_centre_opened", { centre: d.name }); } catch (e) {}
+  }
+  pop.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[data-kehilla]");
+    if (a) try { window.posthog && posthog.capture("map_kehilla_clicked", { kehilla: a.getAttribute("data-kehilla") }); } catch (er) {}
+  });
   function hide(now) {
     clearTimeout(hideT);
     hideT = setTimeout(function () {
@@ -90,13 +117,19 @@
     }
     pin.addEventListener("click", function (e) { e.stopPropagation(); if (active === id && !canHover) hide(true); else show(id, pin); });
     pin.addEventListener("focus", function () { if (pin.matches(":focus-visible")) show(id, pin); });
-    pin.addEventListener("blur", function () { hide(); });
-    pin.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); location.href = data[id].href; } });
+    pin.addEventListener("blur", function () { if (!data[id].list) hide(); });
+    pin.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      if (data[id].list) { show(id, pin); var a = pop.querySelector("a"); if (a) a.focus(); }
+      else location.href = data[id].href;
+    });
   });
-  var hint = wrap.querySelector(".tcg-map-hint"); if (hint && !canHover) hint.textContent = /^fr/i.test(document.documentElement.lang || "") ? "Touchez une ville" : "Tap a city";
+  var hint = wrap.querySelector(".tcg-map-hint"); if (hint && !canHover) hint.textContent = /^fr/i.test(document.documentElement.lang || "") ? "Touchez une ville" : (document.querySelector(".tcg-centre") ? "Tap an area" : "Tap a city");
   pop.addEventListener("mouseenter", function () { clearTimeout(hideT); });
   pop.addEventListener("mouseleave", function () { hide(); });
   pop.addEventListener("focusin", function () { clearTimeout(hideT); });
+  pop.addEventListener("focusout", function (e) { if (!pop.contains(e.relatedTarget)) hide(); });
   pop.addEventListener("click", function (e) { e.stopPropagation(); });
   document.addEventListener("click", function () { if (active) hide(true); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") hide(true); });

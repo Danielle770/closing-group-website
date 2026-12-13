@@ -4,7 +4,7 @@
    Collects: page views and page leaves (with scroll depth), every click and form interaction (autocapture),
    session replays (form inputs masked), heatmaps, dead and rage clicks, web vitals, JavaScript errors,
    traffic source / UTM / referrer, device, browser, country and city, which page sections were seen,
-   contact clicks (WhatsApp, phone, email) and the sign-up funnel. Members are linked to their visits by email
+   contact clicks (WhatsApp, phone, email), seconds spent on each section, and the sign-up funnel. Members are linked to their visits by email
    when they join. Visitors can switch this off on /privacy/ (stored in their browser). */
 (function () {
   if (window.__cgAnalytics) return;
@@ -23,7 +23,9 @@
   // Official PostHog HTML snippet (queues calls until the SDK has loaded)
   !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId setPersonProperties".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
 
-  var KEHILLA = { "/netanya/": "netanya", "/center/": "center", "/jerusalem/": "jerusalem" };
+  var KEHILLA = { "/netanya/": "netanya", "/center/": "center", "/jerusalem/": "jerusalem",
+    "/rishon-lezion/": "rishon-lezion", "/raanana/": "raanana", "/hadera/": "hadera", "/tel-aviv/": "tel-aviv", "/lod/": "lod",
+    "/modiin/": "modiin", "/ashdod/": "ashdod", "/beer-sheva/": "beer-sheva" };
   var ref = "";
   try { ref = new URLSearchParams(location.search).get("ref") || localStorage.getItem("cg_ref") || ""; } catch (e) {}
 
@@ -84,21 +86,41 @@
       });
     });
 
-    // Which page sections people actually reached
+    // Which page sections people actually reached, and how long they stayed on each one
     if ("IntersectionObserver" in window) {
-      var seen = {};
+      var seen = {}, since = {}, spent = {};
+      function nameOf(el) {
+        var id = el.id || el.getAttribute("aria-label") || (el.querySelector("h1,h2") || {}).textContent;
+        return (id || "").trim().slice(0, 60);
+      }
+      function stop(id) { if (since[id]) { spent[id] = (spent[id] || 0) + (Date.now() - since[id]); delete since[id]; } }
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (en) {
-          if (!en.isIntersecting) return;
-          var id = en.target.id || en.target.getAttribute("aria-label") || (en.target.querySelector("h1,h2") || {}).textContent;
-          id = (id || "").trim().slice(0, 60);
-          if (!id || seen[id]) return;
-          seen[id] = 1;
-          track("section_viewed", { section: id });
-          io.unobserve(en.target);
+          var id = nameOf(en.target);
+          if (!id) return;
+          if (en.isIntersecting) {
+            if (!document.hidden) since[id] = since[id] || Date.now();
+            if (!seen[id]) { seen[id] = 1; track("section_viewed", { section: id }); }
+          } else stop(id);
         });
       }, { threshold: 0.4 });
-      document.querySelectorAll("main section, main [id]").forEach(function (s) { io.observe(s); });
+      var secs = document.querySelectorAll("main section, main [id]");
+      if (!secs.length) secs = document.querySelectorAll("body section[id], body section[aria-labelledby]");
+      secs.forEach(function (s) { io.observe(s); });
+      // When the visitor leaves or switches tab: one event per section with the seconds spent on it
+      function flush() {
+        Object.keys(since).forEach(stop);
+        Object.keys(spent).forEach(function (id) {
+          var sec = Math.round(spent[id] / 1000);
+          if (sec >= 1) try { posthog.capture("section_time", { section: id, seconds: sec, page: location.pathname }, { transport: "sendBeacon" }); } catch (e) {}
+        });
+        spent = {};
+      }
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) flush();
+        else secs.forEach(function (s) { var r = s.getBoundingClientRect(); if (r.top < innerHeight * .6 && r.bottom > innerHeight * .4) since[nameOf(s)] = Date.now(); });
+      });
+      window.addEventListener("pagehide", flush);
     }
 
     // Opt-out / opt-in control on the privacy page
@@ -129,7 +151,8 @@
         var email = String(d.email || "").trim().toLowerCase();
         if (!email) return;
         posthog.identify(email, {
-          email: email, name: d.full_name || null, whatsapp: d.whatsapp || null,
+          email: email, name: d.full_name || null, first_name: d.first_name || null, last_name: d.last_name || null, whatsapp: d.whatsapp || null,
+          location_guess: d.location_guess || null,
           country_city: d.country_city || null, community: d.community || null,
           kehilla: d.area || null, referred_by: d.referred_by || d.ref || null,
           alerts_consent: d.consent_alerts === true, is_member: true

@@ -7,11 +7,18 @@
     catch (e) { return ""; }
   })();
   var FR = /^fr/i.test(document.documentElement.lang || "");
-  var KEHILLA = { netanya: "Netanya", center: "Center", jerusalem: "Jerusalem" };
+  var KEHILLA = { netanya: "Netanya", center: "Center", jerusalem: "Jerusalem",
+    // A Kehilla (community) for every city on the map (Dec 2026)
+    hadera: "Hadera", raanana: "Ra\u2019anana", "tel-aviv": "North Tel Aviv", "rishon-lezion": "Rishon LeZion", lod: "Lod",
+    modiin: "Modi\u2019in", ashdod: "Ashdod", "beer-sheva": "Be\u2019er Sheva",
+    "petah-tikva": "Petah Tikva", "ramat-gan": "Ramat Gan", "beit-shemesh": "Beit Shemesh" };
   var KEHILLA_FR = { netanya: "de Netanya", center: "du Centre", jerusalem: "de J\u00e9rusalem" };
+  // What kind of page each Kehilla has: a live project (prices for members), a mystery project (price once the group forms)
+  var LIVE = { "rishon-lezion": 1, raanana: 1 }, MYSTERY = { hadera: 1, "tel-aviv": 1, lod: 1 };
   // French wording for the sign-up messages (English stays as it was)
   var M = FR ? {
     email: "Veuillez saisir une adresse e-mail valide.",
+    missing: "Veuillez remplir tous les champs : prénom, nom, e-mail, WhatsApp et lieu de résidence.",
     terms: "Veuillez accepter les Conditions d\u2019utilisation et la Politique de confidentialit\u00e9.",
     sending: "Envoi\u2026",
     soon: "Les inscriptions ouvrent tr\u00e8s bient\u00f4t. Revenez dans quelques jours.",
@@ -25,6 +32,7 @@
     verify: "V\u00e9rifier WhatsApp", again: "Envoyer un nouveau code"
   } : {
     email: "Please enter a valid email address.",
+    missing: "Please fill in every field: first name, last name, email, WhatsApp and where you live.",
     terms: "Please agree to the Terms of use and Privacy policy.",
     sending: "Sending\u2026",
     soon: "Registration opens very soon. Please check back in a few days.",
@@ -61,7 +69,7 @@
       '<p class="tcg-welcome-head"><span aria-hidden="true">\ud83c\udf89 </span>' + esc(head) + "</p>" +
       (firstName ? "<p>Ravis de vous compter parmi nous, " + esc(firstName) + ". Vous faites partie des tout premiers inscrits \u2014 et c\u2019est une bonne place. Voici la suite\u00a0:</p>" : "<p>Vous faites partie des tout premiers inscrits \u2014 et c\u2019est une bonne place. Voici la suite\u00a0:</p>") +
       deal +
-      "<p><b>Vous ne payez rien maintenant et vous ne vous engagez \u00e0 rien.</b> \u00c0 l\u2019ouverture du groupe, nous vous montrerons les vrais appartements, les vrais prix et la v\u00e9rification du juste prix. Si vous en choisissez un, votre acompte de \u20aa50,000 est vers\u00e9 directement sur le compte s\u00e9questre de notre cabinet d\u2019avocats partenaire \u2014 jamais \u00e0 nous. Les acheteurs ne paient ni frais d\u2019agence ni frais juridiques\u00a0; c\u2019est le promoteur qui paie.</p>" +
+      "<p><b>Vous ne payez rien maintenant et vous ne vous engagez \u00e0 rien.</b> \u00c0 l\u2019ouverture du groupe, nous vous montrerons les vrais appartements, les vrais prix et la v\u00e9rification du juste prix. Si vous en choisissez un, votre acompte est vers\u00e9 directement sur le compte s\u00e9questre de notre cabinet d\u2019avocats partenaire \u2014 jamais \u00e0 nous. Les acheteurs ne paient ni frais d\u2019agence ni frais juridiques\u00a0; c\u2019est le promoteur qui paie.</p>" +
       "<p><b>Ce que vous avez \u00e0 faire maintenant\u00a0: rien.</b> Nous vous \u00e9crirons d\u00e8s qu\u2019il y aura du nouveau \u2014 quand le promoteur donnera son accord, quand le groupe ouvrira, quand il ne restera que les derniers appartements. Un message \u00e0 la fois, seulement quand c\u2019est important.</p>" +
       '<p>Des questions\u00a0? Touchez les jumelles <span aria-hidden="true">\ud83d\udd2d</span> en bas de la page et demandez-nous ce que vous voulez.</p>' +
       '<p class="tcg-welcome-sign">Bienvenue \u00e0 bord,<br>Ram &amp; The Closing Group</p></div>';
@@ -69,15 +77,19 @@
   function welcomeHTML(area, firstName) {
     if (FR) return welcomeHTML_FR(area, firstName);
     var k = KEHILLA[area];
-    var head = "You're in! Welcome to The Closing Group Israel" + (k ? " — and to your " + k + " Kehilla!" : "!");
-    var deal = area === "netanya"
+    var head = "You're in! Welcome to The Closing Group Israel" + (k ? " — and to your " + k + " Kehilla (community)!" : "!");
+    var deal = LIVE[area]
+      ? "<p><b>The " + k + " project is open to you now.</b> Your group price is on this page: <a href=\"" + location.pathname.replace(/[?#].*$/, "") + "?member=1#price\">see the group price \u203a</a></p>"
+      : MYSTERY[area]
+      ? "<p><b>You're in the " + k + " Kehilla (community).</b> When the group forms, we bring you the group's price.</p>"
+      : area === "netanya"
       ? "<p><b>We're putting together a group to buy 9 apartments in Netanya — at the builder's cost, below the list price.</b> Our goal is to save roughly ₪390,000–₪488,000 on a regular apartment. Parking and storage are included.</p>"
       : "<p><b>We're gathering families for a group in " + (k ? "the " + k + " area" : "your area") + ".</b> When a builder agrees to sell his last finished apartments at his cost, you'll be among the first to know.</p>";
     return '<div class="tcg-welcome" role="status" tabindex="-1">' +
       '<p class="tcg-welcome-head"><span aria-hidden="true">🎉 </span>' + esc(head) + "</p>" +
       (firstName ? "<p>Good to have you, " + esc(firstName) + ". You're one of the first people in — and that's a good place to be. Here's what happens next:</p>" : "<p>You're one of the first people in — and that's a good place to be. Here's what happens next:</p>") +
       deal +
-      "<p><b>You don't pay anything now, and you don't commit to anything.</b> When the group opens, we'll show you the real apartments, the real prices and the fair-price check. If you choose one, your ₪50,000 deposit goes straight into our partner law firm's trust account — never to us. Buyers pay no broker fee and no legal fee; the builder pays.</p>" +
+      "<p><b>You don't pay anything now, and you don't commit to anything.</b> When the group opens, we'll show you the real apartments, the real prices and the fair-price check. If you choose one, your deposit goes straight into our partner law firm's trust account — never to us. Buyers pay no broker fee and no legal fee; the builder pays.</p>" +
       "<p><b>What you need to do now: nothing.</b> We'll message you the moment there's news — when the builder agrees, when the group opens, when the last apartments are left. One message at a time, only when it matters.</p>" +
       '<p>Questions? Tap the binoculars <span aria-hidden="true">🔭</span> at the bottom of the page and ask anything.</p>' +
       '<p class="tcg-welcome-sign">Welcome aboard,<br>Ram &amp; The Closing Group</p></div>';
@@ -110,6 +122,8 @@
     if (input.type === "email") return "email";
     if (input.type === "tel") return "whatsapp";
     if (input.type === "checkbox") return text.indexOf("alert") > -1 ? "consent_alerts" : "consent_terms";
+    if (text.indexOf("first") > -1 || text.indexOf("prénom") > -1) return "first_name";
+    if (text.indexOf("last") > -1) return "last_name";
     if (text.indexOf("name") > -1) return "full_name";
     if (text.indexOf("country") > -1) return "country_city";
     if (text.indexOf("community") > -1) return "community";
@@ -164,9 +178,33 @@
   var MEMBER = null;
   try { MEMBER = window.cgMember && window.cgMember.get(); } catch (e) {}
 
+  // "Where do you live?" is pre-filled with a guess from the device's time zone (no lookup, nothing sent anywhere).
+  // The member confirms or corrects it; we keep the guess too, to compare with what they typed.
+  var TZ = { "America/New_York": "New York, USA", "America/Toronto": "Toronto, Canada", "America/Montreal": "Montreal, Canada",
+    "America/Vancouver": "Vancouver, Canada", "America/Chicago": "Chicago, USA", "America/Los_Angeles": "Los Angeles, USA",
+    "America/Denver": "Denver, USA", "America/Phoenix": "Phoenix, USA", "Europe/London": "London, UK", "Europe/Paris": "Paris, France",
+    "Europe/Brussels": "Brussels, Belgium", "Europe/Zurich": "Zurich, Switzerland", "Europe/Amsterdam": "Amsterdam, Netherlands",
+    "Europe/Berlin": "Germany", "Europe/Moscow": "Moscow, Russia", "Africa/Johannesburg": "Johannesburg, South Africa",
+    "Australia/Sydney": "Sydney, Australia", "Australia/Melbourne": "Melbourne, Australia", "Australia/Brisbane": "Brisbane, Australia",
+    "America/Sao_Paulo": "São Paulo, Brazil", "America/Argentina/Buenos_Aires": "Buenos Aires, Argentina", "America/Mexico_City": "Mexico City, Mexico",
+    "Asia/Jerusalem": "Israel" };
+  var GUESS = "";
+  try { GUESS = TZ[Intl.DateTimeFormat().resolvedOptions().timeZone] || ""; } catch (e) {}
+  document.querySelectorAll("input[data-geo]").forEach(function (i) { if (GUESS && !i.value) { i.value = GUESS; i.setAttribute("data-guess", GUESS); } });
+
+  // Join forms carry a short-lived form token from the server (bot check: no token, or filled in too fast, is refused).
+  var FT = "";
+  function getFT() { return fetch("/api/form-token", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) { FT = j.ft || ""; return FT; }).catch(function () { return ""; }); }
+  if (document.querySelector("form[data-area]")) getFT();
+  var SIGNIN = FR ? "Vous \u00eates d\u00e9j\u00e0 membre. Nous vous avons envoy\u00e9 par e-mail un lien de connexion pour cet appareil."
+                  : "You're already a member. We've emailed you a sign-in link for this device.";
+  var TALK = FR ? "Nous aimerions vous parler personnellement. Laissez votre num\u00e9ro et nous vous appellerons."
+                : "We would like to speak with you personally. Leave your number and we will call you.";
+
   document.querySelectorAll("form").forEach(function (form) {
     var button = form.querySelector("button");
     if (!button) return;
+    if (form.hasAttribute("data-skip-join")) return;    // a page's own form (questions, sign-in link), not a Kehilla join
     if (MEMBER && form.hasAttribute("data-area")) return;
 
     // Hidden field that only bots fill in
@@ -176,19 +214,40 @@
     trap.style.cssText = "position:absolute;left:-9999px;width:1px;height:1px;opacity:0";
     form.appendChild(trap);
 
+    // "Not sure yet" and a specific apartment can't both be ticked.
+    form.querySelectorAll('input[name="apartment_interest"]').forEach(function (box) {
+      box.addEventListener("change", function () {
+        if (!box.checked) return;
+        form.querySelectorAll('input[name="apartment_interest"]').forEach(function (o) {
+          if (o !== box && (box.hasAttribute("data-none") || o.hasAttribute("data-none"))) o.checked = false;
+        });
+      });
+    });
+
     function submit(e) {
       if (e) e.preventDefault();
       var data = { area: form.getAttribute("data-area") || "home", page: location.pathname, ref: REF };
+      var picks = [];
       form.querySelectorAll("input").forEach(function (i) {
         if (i.closest(".tcg-code")) return;
+        if (i.name === "apartment_interest") { if (i.checked) picks.push(i.value); return; }   // "Which apartment interests you?"
         data[fieldName(i)] = i.type === "checkbox" ? i.checked : i.value.trim();
       });
+      if (picks.length) data.apartment_interest = picks.join(" | ");
+      if (data.first_name !== undefined || data.last_name !== undefined) data.full_name = ((data.first_name || "") + " " + (data.last_name || "")).trim();
+      var missing = Array.prototype.filter.call(form.querySelectorAll("input[required]:not([type=checkbox])"), function (i) { return !i.value.trim() && !i.closest(".tcg-code"); });
+      if (missing.length) { message(form, M.missing); missing[0].focus(); return; }
+      var geo = form.querySelector("input[data-geo]");
+      if (geo) data.location_guess = geo.getAttribute("data-guess") || "";
       if (!data.email || data.email.indexOf("@") < 1) { message(form, M.email); return; }
       if (data.consent_terms !== true) { message(form, M.terms); return; }
       button.disabled = true;
       message(form, M.sending, true);
-      post("/api/join", data)
+      (FT ? Promise.resolve(FT) : getFT())
+        .then(function (ft) { data.ft = ft; return post("/api/join", data); })
         .then(function (j) {
+          if (j.talk_to_us) { message(form, TALK); return; }
+          if (j.ok && j.signin === "email") { message(form, SIGNIN, true); return; }
           if (j.status === 404 || j.status === 502 || j.status === 503) { message(form, M.soon); return; }
           if (!j.ok) { message(form, srv(j.error) || M.oops); return; }
           try { window.cgAnalytics && window.cgAnalytics.member(data); } catch (e) {}

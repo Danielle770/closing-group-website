@@ -1,0 +1,21 @@
+# The Closing Group: public pages (home, cities, map, Mystery Project cards) are open for discovery,
+# to people, search engines and AI agents. Member data is never in public pages and is never crawlable.
+# Personal AI agents act for a registered person only, with the key that person registers.
+
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /cgx/
+Disallow: /verified/
+Disallow: /unsubscribed/
+Disallow: /fr/verified/
+Disallow: /fr/unsubscribed/
+
+# Bulk dataset crawlers that copy whole sites. Blocked everywhere.
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: Diffbot
+User-agent: omgili
+User-agent: ImagesiftBot
+User-agent: Timpibot
+Disallow: /
