@@ -77,11 +77,11 @@
   function welcomeHTML(area, firstName) {
     if (FR) return welcomeHTML_FR(area, firstName);
     var k = KEHILLA[area];
-    var head = "You're in! Welcome to The Closing Group Israel" + (k ? " — and to your " + k + " Kehilla!" : "!");
+    var head = "You're in! Welcome to The Closing Group Israel" + (k ? " — and to your " + k + " Kehilla (community)!" : "!");
     var deal = LIVE[area]
       ? "<p><b>The " + k + " project is open to you now.</b> Your group price is on this page: <a href=\"" + location.pathname.replace(/[?#].*$/, "") + "?member=1#price\">see the group price \u203a</a></p>"
       : MYSTERY[area]
-      ? "<p><b>You're on the " + k + " list.</b> When the group forms, we bring you the group's price.</p>"
+      ? "<p><b>You're in the " + k + " Kehilla (community).</b> When the group forms, we bring you the group's price.</p>"
       : area === "netanya"
       ? "<p><b>We're putting together a group to buy 9 apartments in Netanya — at the builder's cost, below the list price.</b> Our goal is to save roughly ₪390,000–₪488,000 on a regular apartment. Parking and storage are included.</p>"
       : "<p><b>We're gathering families for a group in " + (k ? "the " + k + " area" : "your area") + ".</b> When a builder agrees to sell his last finished apartments at his cost, you'll be among the first to know.</p>";
@@ -205,13 +205,26 @@
     trap.style.cssText = "position:absolute;left:-9999px;width:1px;height:1px;opacity:0";
     form.appendChild(trap);
 
+    // "Not sure yet" and a specific apartment can't both be ticked.
+    form.querySelectorAll('input[name="apartment_interest"]').forEach(function (box) {
+      box.addEventListener("change", function () {
+        if (!box.checked) return;
+        form.querySelectorAll('input[name="apartment_interest"]').forEach(function (o) {
+          if (o !== box && (box.hasAttribute("data-none") || o.hasAttribute("data-none"))) o.checked = false;
+        });
+      });
+    });
+
     function submit(e) {
       if (e) e.preventDefault();
       var data = { area: form.getAttribute("data-area") || "home", page: location.pathname, ref: REF };
+      var picks = [];
       form.querySelectorAll("input").forEach(function (i) {
         if (i.closest(".tcg-code")) return;
+        if (i.name === "apartment_interest") { if (i.checked) picks.push(i.value); return; }   // "Which apartment interests you?"
         data[fieldName(i)] = i.type === "checkbox" ? i.checked : i.value.trim();
       });
+      if (picks.length) data.apartment_interest = picks.join(" | ");
       if (data.first_name !== undefined || data.last_name !== undefined) data.full_name = ((data.first_name || "") + " " + (data.last_name || "")).trim();
       var missing = Array.prototype.filter.call(form.querySelectorAll("input[required]:not([type=checkbox])"), function (i) { return !i.value.trim() && !i.closest(".tcg-code"); });
       if (missing.length) { message(form, M.missing); missing[0].focus(); return; }

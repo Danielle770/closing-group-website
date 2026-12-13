@@ -73,7 +73,7 @@ db.exec(`CREATE TABLE IF NOT EXISTS members (
   email_token TEXT, unsubscribe_token TEXT NOT NULL
 )`);
 
-for (const col of ['ref', 'referred_by']) {
+for (const col of ['ref', 'referred_by', 'apartment_interest']) {
   if (!db.prepare("SELECT 1 FROM pragma_table_info('members') WHERE name=?").get(col)) db.exec(`ALTER TABLE members ADD COLUMN ${col} TEXT`);
 }
 db.exec(`CREATE TABLE IF NOT EXISTS inquiries (
@@ -213,7 +213,7 @@ async function notifyAdmin(m, isNew) {
   const lines = [
     `${isNew ? 'New member' : 'Member updated'}: ${m.full_name || '-'}`,
     `Email: ${m.email}`, `WhatsApp: ${m.whatsapp || '-'}`, `Area: ${AREAS[m.area] || m.area}`,
-    `From: ${m.country_city || '-'}`, `Community: ${m.community || '-'}`, `Who sent them: ${m.referred_by || '-'}`, `Referral link: ${m.ref || '-'}`, `Alerts consent: ${m.consent_alerts ? 'yes' : 'no'}`,
+    `From: ${m.country_city || '-'}`, `Community: ${m.community || '-'}`, `Who sent them: ${m.referred_by || '-'}`, `Apartment interest: ${m.apartment_interest || '-'}`, `Referral link: ${m.ref || '-'}`, `Alerts consent: ${m.consent_alerts ? 'yes' : 'no'}`,
   ];
   await sendMail(cfg.adminEmail, `${isNew ? 'New kehilla member' : 'Kehilla member updated'}: ${m.full_name || m.email}`, lines.join('\n'),
     emailLayout(`<pre style="font-family:inherit;font-size:15px;line-height:1.6;white-space:pre-wrap">${esc(lines.join('\n'))}</pre>`));
@@ -341,8 +341,8 @@ app.post('/api/join', async (req, res) => {
   }
   try {
     db.prepare(`UPDATE members SET first_name=COALESCE(NULLIF(?, ''), first_name), last_name=COALESCE(NULLIF(?, ''), last_name),
-      location_guess=COALESCE(NULLIF(?, ''), location_guess) WHERE email=?`)
-      .run(clean(b.first_name, 60), clean(b.last_name, 60), clean(b.location_guess, 120), email);
+      location_guess=COALESCE(NULLIF(?, ''), location_guess), apartment_interest=COALESCE(NULLIF(?, ''), apartment_interest) WHERE email=?`)
+      .run(clean(b.first_name, 60), clean(b.last_name, 60), clean(b.location_guess, 120), clean(b.apartment_interest, 400), email);
   } catch (e) { console.error('db error (lead details)', e); }
 
   const m = findByEmail.get(email);
@@ -407,7 +407,7 @@ app.get('/api/admin/members.csv', (req, res) => {
   const ok = cfg.adminPassword && user === 'admin' && pass && pass.length === cfg.adminPassword.length &&
     crypto.timingSafeEqual(Buffer.from(pass), Buffer.from(cfg.adminPassword));
   if (!ok) { res.set('WWW-Authenticate', 'Basic realm="The Closing Group members"'); return res.status(401).send('Login required'); }
-  const cols = ['created_at', 'area', 'first_name', 'last_name', 'full_name', 'email', 'whatsapp', 'country_city', 'location_guess', 'community', 'referred_by', 'ref', 'consent_alerts', 'email_verified_at', 'whatsapp_verified_at'];
+  const cols = ['created_at', 'area', 'first_name', 'last_name', 'full_name', 'email', 'whatsapp', 'country_city', 'location_guess', 'community', 'apartment_interest', 'referred_by', 'ref', 'consent_alerts', 'email_verified_at', 'whatsapp_verified_at'];
   const q = (v) => { const s = v == null ? '' : String(v); return /^[=+\-@]/.test(s) && !/^\+\d+$/.test(s) ? `"'${s.replace(/"/g, '""')}"` : `"${s.replace(/"/g, '""')}"`; };
   const rows = db.prepare(`SELECT ${cols.join(',')} FROM members ORDER BY created_at DESC`).all();
   res.set('Content-Type', 'text/csv; charset=utf-8');
