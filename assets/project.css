@@ -207,3 +207,11 @@ footer .wrap { padding-block: 28px; display: grid; gap: 8px; }
 .fn-note { font-size: 12px; line-height: 1.5; opacity: .75; margin: 12px 0 0; }
 .apt-list-price { color: var(--gold-text); font-weight: 700; white-space: nowrap; }
 .dark .apt-list-price, .hero .apt-list-price { color: var(--gold); }
+
+/* Under negotiation banner (apartment card) */
+.apt.negotiating { position: relative; }
+.neg-banner { grid-column: 1 / -1; margin: 0; display: grid; gap: 4px; justify-items: center; text-align: center; background: #8a1c1c; color: #fff; border-radius: var(--radius); padding: clamp(14px, 3vw, 22px) 16px; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+.neg-banner span { font-family: var(--font-body); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; font-size: clamp(26px, 7vw, 44px); line-height: 1.05; }
+.neg-banner small { font-size: 15px; opacity: .92; }
+.apt-price .grp.neg { color: #8a1c1c; border-color: #8a1c1c; }
+.dark .apt-price .grp.neg { color: #ff8a8a; border-color: #ff8a8a; }
