@@ -190,8 +190,8 @@ async function sendWelcomeEmail(m) {
   const unsub = m.consent_alerts ? `${cfg.siteUrl}/api/unsubscribe?token=${m.unsubscribe_token}` : null;
   const first = m.full_name ? m.full_name.split(' ')[0] : '';
   const deal = m.area === 'netanya'
-    ? "We're putting together a group to buy 9 apartments in Netanya — at the builder's cost, below the list price. Our goal is to save roughly ₪390,000–₪488,000 on a regular apartment. Parking and storage are included."
-    : `We're gathering families for a group in ${k ? 'the ' + k + ' area' : 'your area'}. When a builder agrees to sell his last finished apartments at his cost, you'll be among the first to know.`;
+    ? "We're putting together a group to buy 9 apartments in Netanya — at one group price, below the list price. Parking and storage are included."
+    : `We're gathering families for a group in ${k ? 'the ' + k + ' area' : 'your area'}. When a builder agrees one group price for his last finished apartments, you'll be among the first to know.`;
   const paras = [
     `You're one of the first people in — and that's a good place to be. Here's what happens next:`,
     deal,
