@@ -10,7 +10,10 @@
   "raanana": {
     "name": "Ra'anana, Bialik Street",
     "currency": "ILS",
-    "group_price": 0,
+    "apartments": [
+      { "id": "garden", "name_en": "The garden apartment", "name_fr": "L’appartement avec jardin", "group_price": 0 },
+      { "id": "ph3", "name_en": "The 3-room penthouse", "name_fr": "Le penthouse de 3 pièces", "group_price": 0 }
+    ],
     "note_en": "",
     "note_fr": ""
   }

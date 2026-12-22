@@ -33,7 +33,7 @@ window.CG_QA = [
 {
 "c": "What a Kehilla is",
 "q": "What is the secret? How can the price be so much lower?",
-"a": "There's no trick. The builder has 9 apartments sitting unsold. Selling them one by one costs him months of holding costs, marketing and agent fees. Selling all 9 at once, to a ready group, saves him all of that — so he can sell at his cost. The group's buying power is the discount. That's the whole secret.",
+"a": "There's no trick. The builder has 9 apartments sitting unsold. Selling them one by one costs him months of holding costs, marketing and agent fees. Selling all 9 at once, to a ready group, saves him all of that — so he can agree a lower price for the group. The group's buying power is the discount. That's the whole secret.",
 "k": "secret how cheap discount why lower catch trick"
 },
 {
@@ -57,7 +57,7 @@ window.CG_QA = [
 {
 "c": "Price & saving",
 "q": "How much will I save?",
-"a": "Our goal is the builder's cost — typically hundreds of thousands of shekels below the list price. On the Netanya group of 9 apartments, the list total is ₪34,275,000 and the group price is ₪29.1–30.2 million, so the group aims to save ₪4.1–5.1 million, or ₪390,000–₪488,000 per regular apartment. That's a target range, not a guarantee. The exact figure is set in negotiation and shown next to real reported deals, so you can judge it yourself.",
+"a": "Our goal is one group price, below the builder’s list price. The group price is shared only with registered members. It is set in negotiation and shown next to real reported deals, so you can judge it yourself.",
 "k": "save saving how much discount price cheap"
 },
 {
@@ -207,7 +207,7 @@ window.CG_QA = [
 {
 "c": "Risks & safety",
 "q": "Am I safe doing this?",
-"a": "You're as safe as buying any new apartment from a builder in Israel — and safer in one way: you buy at the builder's cost, with a law firm holding your money and your contract carrying the Sale Law guarantees. The risk you take is the same as any property purchase: prices can move, and the group has to fill. Your deposit is protected either way.",
+"a": "You're as safe as buying any new apartment from a builder in Israel — and safer in one way: you buy together, with a law firm holding your money and your contract carrying the Sale Law guarantees. The risk you take is the same as any property purchase: prices can move, and the group has to fill. Your deposit is protected either way.",
 "k": "safe safety risk secure trust"
 },
 {
@@ -273,7 +273,7 @@ window.CG_QA = [
 {
 "c": "What a Kehilla is",
 "q": "Does buying this way help Israel?",
-"a": "Yes — it's a win for everyone. You pay the builder's cost. The builder sells homes that are sitting empty. And every apartment is built in Israel, by Israeli builders — your purchase supports Israeli jobs and the Israeli economy.",
+"a": "Yes — it's a win for everyone. You pay one group price. The builder sells homes that are sitting empty. And every apartment is built in Israel, by Israeli builders — your purchase supports Israeli jobs and the Israeli economy.",
 "k": "help israel economy israeli builders win win support"
 },
 {

@@ -77,6 +77,22 @@
       out.hidden = true; inn.hidden = false;
       var p = j.project || {};
       document.getElementById("price-hi").textContent = T.hi(j.name);
+      var soon = inn.getAttribute("data-soon") || T.soon;
+      // Several apartments with different prices (Ra'anana): one box each, only those with a price set on the server
+      if (inn.hasAttribute("data-soon") || Array.isArray(p.apartments)) {
+        var box = inn.querySelector(".prices"), any = false; box.textContent = "";
+        (p.apartments || []).forEach(function (a) {
+          var g = money(a.group_price, p.currency); if (!g) return;
+          any = true;
+          var d = document.createElement("div"), n = document.createElement("span"), b = document.createElement("b");
+          d.className = "grp"; n.textContent = (FR ? a.name_fr : a.name_en) || ""; b.textContent = g;
+          d.appendChild(n); d.appendChild(b); box.appendChild(d);
+        });
+        box.hidden = !any;
+        if (!any) document.getElementById("price-hi").textContent = (FR ? "Bonjour" : "Hi") + (j.name ? " " + j.name : "") + (FR ? ", vous \u00eates membre." : ", you're in.");
+        document.getElementById("p-note").textContent = any ? ((FR ? p.note_fr : p.note_en) || "") : soon;
+        return;
+      }
       var grp = money(p.group_price, p.currency);
       if (!grp) { inn.querySelector(".prices").hidden = true; document.getElementById("p-note").textContent = T.soon; return; }
       document.getElementById("p-group").textContent = grp;
