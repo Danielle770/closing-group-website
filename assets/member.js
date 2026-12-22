@@ -11,7 +11,12 @@
 (function () {
   var FR = /^fr/i.test(document.documentElement.lang || ""), P = FR ? "/fr" : "";
   var KEHILLOT = FR
-    ? { netanya: { path: "/fr/netanya/", name: "de Netanya" }, center: { path: "/fr/center/", name: "de Tel-Aviv\u2013Jaffa" }, jerusalem: { path: "/fr/jerusalem/", name: "de J\u00e9rusalem" } }
+    ? { netanya: { path: "/fr/netanya/", name: "de Netanya" }, center: { path: "/fr/center/", name: "de Tel-Aviv\u2013Jaffa" }, jerusalem: { path: "/fr/jerusalem/", name: "de J\u00e9rusalem" },
+        raanana: { path: "/fr/raanana/", name: "de Ra\u2019anana", live: true }, "rishon-lezion": { path: "/fr/rishon-lezion/", name: "de Rishon LeZion", live: true },
+        hadera: { path: "/fr/hadera/", name: "de Hadera" }, "tel-aviv": { path: "/fr/tel-aviv/", name: "du Nord de Tel-Aviv" }, lod: { path: "/fr/lod/", name: "de Lod" },
+        modiin: { path: "/fr/modiin/", name: "de Modi\u2019in" }, ashdod: { path: "/fr/ashdod/", name: "d\u2019Ashdod" }, "beer-sheva": { path: "/fr/beer-sheva/", name: "de Be\u2019er Sheva" },
+        haifa: { path: "/fr/haifa/", name: "de Ha\u00effa" }, "zichron-yaakov": { path: "/fr/zichron-yaakov/", name: "de Zichron Yaakov" }, "kiryat-gat": { path: "/fr/kiryat-gat/", name: "de Kiryat Gat" }, eilat: { path: "/fr/eilat/", name: "d\u2019Eilat" },
+        "petah-tikva": { path: "/fr/petah-tikva/", name: "de Petah Tikva" }, "ramat-gan": { path: "/fr/ramat-gan/", name: "de Ramat Gan" }, "beit-shemesh": { path: "/fr/beit-shemesh/", name: "de Beit Shemesh" } }
     : { netanya: { path: "/netanya/", name: "Netanya" }, center: { path: "/center/", name: "Tel Aviv–Jaffa" }, jerusalem: { path: "/jerusalem/", name: "Jerusalem" },
         // A Kehilla (community) for every city on the map (Dec 2026). live: the page has its own films and member prices.
         "rishon-lezion": { path: "/rishon-lezion/", name: "Rishon LeZion", live: true }, raanana: { path: "/raanana/", name: "Ra’anana", live: true },
@@ -44,9 +49,9 @@
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function filmsHTML(area) {
     var k = KEHILLOT[area];
-    if (k && k.live) return '<div class="cg-films-box"><a class="cg-films" href="' + k.path + '#inside" data-where="member">' +
-      '<span class="cg-films-play" aria-hidden="true">▶</span>Watch the ' + esc(k.name) + ' apartments</a>' +
-      '<p class="cg-films-note">Real films and photos of the apartments, and your members-only group price.</p></div>';
+    if (k && k.live) return '<div class="cg-films-box"><a class="cg-films" href="' + k.path + (area === "raanana" ? "#apartments" : "#inside") + '" data-where="member">' +
+      '<span class="cg-films-play" aria-hidden="true">▶</span>' + (FR ? 'Voir les appartements ' + esc(k.name) : 'Watch the ' + esc(k.name) + ' apartments') + '</a>' +
+      '<p class="cg-films-note">' + (FR ? 'De vrais films et photos des appartements, et le prix de groupe r\u00e9serv\u00e9 aux membres.' : 'Real films and photos of the apartments, and your members-only group price.') + '</p></div>';
     var note = (!area || area === "netanya" || !k)
       ? (FR ? "Les vrais films des appartements de Netanya — les pièces, la vue depuis le balcon, l’immeuble et la rue."
             : "Real films of the Netanya apartments — the rooms, the view from the balcony, the building and the street.")

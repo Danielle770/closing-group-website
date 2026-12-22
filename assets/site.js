@@ -12,7 +12,7 @@
     hadera: "Hadera", raanana: "Ra\u2019anana", "tel-aviv": "North Tel Aviv", "rishon-lezion": "Rishon LeZion", lod: "Lod",
     modiin: "Modi\u2019in", ashdod: "Ashdod", "beer-sheva": "Be\u2019er Sheva",
     "petah-tikva": "Petah Tikva", "ramat-gan": "Ramat Gan", "beit-shemesh": "Beit Shemesh" };
-  var KEHILLA_FR = { netanya: "de Netanya", center: "du Centre", jerusalem: "de J\u00e9rusalem" };
+  var KEHILLA_FR = { netanya: "de Netanya", center: "de Tel-Aviv\u2013Jaffa", jerusalem: "de J\u00e9rusalem", raanana: "de Ra\u2019anana", "rishon-lezion": "de Rishon LeZion", "tel-aviv": "du Nord de Tel-Aviv", hadera: "de Hadera", lod: "de Lod", modiin: "de Modi\u2019in", ashdod: "d\u2019Ashdod", "beer-sheva": "de Be\u2019er Sheva", haifa: "de Ha\u00effa", "zichron-yaakov": "de Zichron Yaakov", "kiryat-gat": "de Kiryat Gat", eilat: "d\u2019Eilat", "petah-tikva": "de Petah Tikva", "ramat-gan": "de Ramat Gan", "beit-shemesh": "de Beit Shemesh" };
   // What kind of page each Kehilla has: a live project (prices for members), a mystery project (price once the group forms)
   var LIVE = { "rishon-lezion": 1, raanana: 1 }, MYSTERY = { hadera: 1, "tel-aviv": 1, lod: 1 };
   // French wording for the sign-up messages (English stays as it was)
@@ -61,15 +61,15 @@
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
   function welcomeHTML_FR(area, firstName) {
     var k = KEHILLA_FR[area];
-    var head = "Vous y \u00eates\u00a0! Bienvenue dans The Closing Group Isra\u00ebl" + (k ? " \u2014 et dans votre Kehilla " + k + "\u00a0!" : "\u00a0!");
-    var deal = area === "netanya"
-      ? "<p><b>Nous constituons un groupe pour acheter 9 appartements \u00e0 Netanya \u2014 au prix co\u00fbtant du promoteur, en dessous du prix catalogue.</b> Notre objectif\u00a0: \u00e9conomiser environ \u20aa390,000\u2013\u20aa488,000 sur un appartement standard. Le parking et le d\u00e9barras sont inclus.</p>"
-      : "<p><b>Nous r\u00e9unissons des familles pour un groupe dans la r\u00e9gion " + (k || "qui vous int\u00e9resse") + ".</b> Lorsqu\u2019un promoteur acceptera de vendre ses derniers appartements termin\u00e9s \u00e0 son prix co\u00fbtant, vous serez parmi les premiers inform\u00e9s.</p>";
+    var head = "Vous y \u00eates\u00a0! Bienvenue dans The Closing Group Isra\u00ebl" + (k ? " \u2014 et dans votre Kehilla (communaut\u00e9) " + k + "\u00a0!" : "\u00a0!");
+    var deal = LIVE[area]
+      ? "<p><b>Le projet " + k + " vous est ouvert.</b> Le prix de groupe r\u00e9serv\u00e9 aux membres est ici\u00a0: <a href=\"/fr/" + area + "/?member=1#price\">voir le prix de groupe \u203a</a></p>"
+      : "<p><b>Vous faites partie de la Kehilla (communaut\u00e9) " + (k || "") + ".</b> Vous apprendrez le prix de groupe en premier, d\u00e8s qu\u2019il sera convenu avec le promoteur.</p>";
     return '<div class="tcg-welcome" role="status" tabindex="-1">' +
       '<p class="tcg-welcome-head"><span aria-hidden="true">\ud83c\udf89 </span>' + esc(head) + "</p>" +
       (firstName ? "<p>Ravis de vous compter parmi nous, " + esc(firstName) + ". Vous faites partie des tout premiers inscrits \u2014 et c\u2019est une bonne place. Voici la suite\u00a0:</p>" : "<p>Vous faites partie des tout premiers inscrits \u2014 et c\u2019est une bonne place. Voici la suite\u00a0:</p>") +
       deal +
-      "<p><b>Vous ne payez rien maintenant et vous ne vous engagez \u00e0 rien.</b> \u00c0 l\u2019ouverture du groupe, nous vous montrerons les vrais appartements, les vrais prix et la v\u00e9rification du juste prix. Si vous en choisissez un, votre acompte est vers\u00e9 directement sur le compte s\u00e9questre de notre cabinet d\u2019avocats partenaire \u2014 jamais \u00e0 nous. Les acheteurs ne paient ni frais d\u2019agence ni frais juridiques\u00a0; c\u2019est le promoteur qui paie.</p>" +
+      "<p><b>Vous ne payez rien maintenant et vous ne vous engagez \u00e0 rien.</b> \u00c0 l\u2019ouverture du groupe, nous vous montrerons les vrais appartements, les vrais prix et la v\u00e9rification du juste prix. Si vous en choisissez un, notre cabinet d\u2019avocats partenaire vous accompagne tout au long de l\u2019achat, sans frais pour vous. Les acheteurs ne paient ni frais d\u2019agence ni frais juridiques\u00a0; c\u2019est le promoteur qui paie.</p>" +
       "<p><b>Ce que vous avez \u00e0 faire maintenant\u00a0: rien.</b> Nous vous \u00e9crirons d\u00e8s qu\u2019il y aura du nouveau \u2014 quand le promoteur donnera son accord, quand le groupe ouvrira, quand il ne restera que les derniers appartements. Un message \u00e0 la fois, seulement quand c\u2019est important.</p>" +
       '<p>Des questions\u00a0? Touchez les jumelles <span aria-hidden="true">\ud83d\udd2d</span> en bas de la page et demandez-nous ce que vous voulez.</p>' +
       '<p class="tcg-welcome-sign">Bienvenue \u00e0 bord,<br>Ram &amp; The Closing Group</p></div>';
@@ -79,17 +79,13 @@
     var k = KEHILLA[area];
     var head = "You're in! Welcome to The Closing Group Israel" + (k ? " — and to your " + k + " Kehilla (community)!" : "!");
     var deal = LIVE[area]
-      ? "<p><b>The " + k + " project is open to you now.</b> Your group price is on this page: <a href=\"" + location.pathname.replace(/[?#].*$/, "") + "?member=1#price\">see the group price \u203a</a></p>"
-      : MYSTERY[area]
-      ? "<p><b>You're in the " + k + " Kehilla (community).</b> When the group forms, we bring you the group's price.</p>"
-      : area === "netanya"
-      ? "<p><b>We're putting together a group to buy 9 apartments in Netanya — at the builder's cost, below the list price.</b> Our goal is to save roughly ₪390,000–₪488,000 on a regular apartment. Parking and storage are included.</p>"
-      : "<p><b>We're gathering families for a group in " + (k ? "the " + k + " area" : "your area") + ".</b> When a builder agrees to sell his last finished apartments at his cost, you'll be among the first to know.</p>";
+      ? "<p><b>The " + k + " project is open to you now.</b> The members' group price is here: <a href=\"/" + area + "/?member=1#price\">see the group price \u203a</a></p>"
+      : "<p><b>You're in" + (k ? " the " + k + " Kehilla (community)" : "") + ".</b> You hear the group price first, as soon as it is agreed with the builder.</p>";
     return '<div class="tcg-welcome" role="status" tabindex="-1">' +
       '<p class="tcg-welcome-head"><span aria-hidden="true">🎉 </span>' + esc(head) + "</p>" +
       (firstName ? "<p>Good to have you, " + esc(firstName) + ". You're one of the first people in — and that's a good place to be. Here's what happens next:</p>" : "<p>You're one of the first people in — and that's a good place to be. Here's what happens next:</p>") +
       deal +
-      "<p><b>You don't pay anything now, and you don't commit to anything.</b> When the group opens, we'll show you the real apartments, the real prices and the fair-price check. If you choose one, your deposit goes straight into our partner law firm's trust account — never to us. Buyers pay no broker fee and no legal fee; the builder pays.</p>" +
+      "<p><b>You don't pay anything now, and you don't commit to anything.</b> When the group opens, we'll show you the real apartments, the real prices and the fair-price check. If you choose one, our partner law firm accompanies you through the purchase at no cost to you. Buyers pay no broker fee and no legal fee; the builder pays.</p>" +
       "<p><b>What you need to do now: nothing.</b> We'll message you the moment there's news — when the builder agrees, when the group opens, when the last apartments are left. One message at a time, only when it matters.</p>" +
       '<p>Questions? Tap the binoculars <span aria-hidden="true">🔭</span> at the bottom of the page and ask anything.</p>' +
       '<p class="tcg-welcome-sign">Welcome aboard,<br>Ram &amp; The Closing Group</p></div>';
@@ -97,7 +93,7 @@
   function showWelcome(form, area, firstName, returning) {
     var box = document.createElement("div");
     box.innerHTML = returning && FR
-      ? '<div class="tcg-welcome" role="status" tabindex="-1"><p class="tcg-welcome-head">Bon retour' + (firstName ? ", " + esc(firstName) : "") + "\u00a0! Vous faites d\u00e9j\u00e0 partie" + (KEHILLA_FR[area] ? " de la Kehilla " + KEHILLA_FR[area] : " du groupe") + ".</p><p>Nous avons mis \u00e0 jour vos informations. Nous vous \u00e9crirons d\u00e8s qu\u2019il y aura une vraie nouvelle.</p></div>"
+      ? '<div class="tcg-welcome" role="status" tabindex="-1"><p class="tcg-welcome-head">Bon retour' + (firstName ? ", " + esc(firstName) : "") + "\u00a0! Vous faites d\u00e9j\u00e0 partie" + (KEHILLA_FR[area] ? " de la Kehilla (communaut\u00e9) " + KEHILLA_FR[area] : " du groupe") + ".</p><p>Nous avons mis \u00e0 jour vos informations. Nous vous \u00e9crirons d\u00e8s qu\u2019il y aura une vraie nouvelle.</p></div>"
       : returning
       ? '<div class="tcg-welcome" role="status" tabindex="-1"><p class="tcg-welcome-head">Welcome back' + (firstName ? ", " + esc(firstName) : "") + "! You're already in" + (KEHILLA[area] ? " the " + KEHILLA[area] + " Kehilla" : "") + ".</p><p>We've updated your details. We'll message you the moment there's real news.</p></div>"
       : welcomeHTML(area, firstName);
